@@ -1,184 +1,164 @@
 <!doctype html>
 <html lang="uk">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Don Puer — калькулятор проливів і AI Чайний Сомельє</title>
-  <meta name="description" content="Інтерактивний концепт для Don Puer: калькулятор заварювання з таймером проливів і AI Чайний Сомельє з реальним каталогом.">
-  <meta name="theme-color" content="#2E2019">
-  <meta property="og:title" content="Don Puer — інтерактивний концепт">
-  <meta property="og:description" content="Калькулятор проливів і AI Чайний Сомельє. Derliuk Studio.">
-  <meta property="og:image" content="https://adm.donpuer.com/imagepreset?preset=og_image&src=https%3A%2F%2Fadm.donpuer.com%2Fstorage%2Fc6412fbe-be42-4281-bf12-671d056d5989%2FDSC_7775.jpg">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Калькулятор заварювання · Don Puer</title>
+<meta name="description" content="Інтерактивний концепт для donpuer.com: калькулятор заварювання та проливів і AI Чайний Сомельє. Derliuk Studio.">
+<meta name="theme-color" content="#F2EAE3">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://adm.donpuer.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bona+Nova:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Golos+Text:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400;1,7..72,500&family=Manrope:wght@400;500;600;700;800&family=Rubik:wght@400;500;600&family=Alegreya:wght@500;700&family=Onest:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap&text=%E8%8C%B6%E6%B8%85%E5%BF%83%E5%93%81%E8%8C%97%E5%92%8C%E9%9D%99%E9%A6%99%E9%9B%85%E9%9F%B5%E4%B8%80%E4%BA%8C%E4%B8%89%E5%9B%9B%E4%BA%94%E9%81%93%E6%99%AE%E6%B4%B1%E7%A6%85">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/calc.css">
+<link rel="stylesheet" href="css/chat.css">
 </head>
 <body>
 
-  <div class="concept-bar">
-    <div class="wrap concept-bar__inner">
-      <p class="concept-bar__label">Інтерактивний концепт для Don Puer <span aria-hidden="true">•</span> Derliuk Studio</p>
-      <nav class="concept-bar__links" aria-label="Модулі концепту">
-        <a href="#calc">Калькулятор проливів</a>
-        <a href="#sommelier" data-open-chat>AI Чайний Сомельє</a>
-      </nav>
+<!-- Панель студії: перемикачі концептів і тест СМС (не частина сайту Don Puer) -->
+<div class="studio" id="studio">
+  <div class="studio__in">
+    <p class="studio__brand"><b>Інтерактивний концепт для Don Puer</b><i aria-hidden="true">•</i><span>Derliuk Studio</span></p>
+    <button type="button" class="studio__toggle" aria-expanded="false" aria-controls="studio-panel">Стиль: <b data-style-label>1 / 1</b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg></button>
+    <div class="studio__panel" id="studio-panel">
+      <div class="studio__grp" role="group" aria-label="Стиль калькулятора">
+        <span>Калькулятор</span>
+        <button type="button" data-calc-c="0">1. Чабань</button>
+        <button type="button" data-calc-c="1">2. Вечірня</button>
+        <button type="button" data-calc-c="2">3. Чайний сад</button>
+      </div>
+      <div class="studio__grp" role="group" aria-label="Стиль AI-Сомельє">
+        <span>AI-Сомельє</span>
+        <button type="button" data-chat-c="0">1. Скринька</button>
+        <button type="button" data-chat-c="1">2. Вечірня</button>
+        <button type="button" data-chat-c="2">3. Записник</button>
+      </div>
+      <div class="studio__sms">
+        <button type="button" class="studio__test" data-sms-test>Тест СМС</button>
+        <button type="button" class="studio__reset" data-sms-reset>Скинути СМС</button>
+      </div>
     </div>
   </div>
+</div>
 
-  <header class="site-header">
-    <div class="wrap site-header__inner">
-      <a class="logo" href="https://donpuer.com" aria-label="Don Puer — на головну"><img src="logo.svg" alt="Don Puer" width="96" height="50"></a>
-      <a class="btn btn--light catalog-btn" href="https://donpuer.com/puer">
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="5.5" height="5.5" rx="1.5"/><rect x="9.5" y="1" width="5.5" height="5.5" rx="1.5"/><rect x="1" y="9.5" width="5.5" height="5.5" rx="1.5"/><rect x="9.5" y="9.5" width="5.5" height="5.5" rx="1.5"/></svg>
-        Каталог
-      </a>
-      <nav class="main-nav" aria-label="Розділи магазину">
-        <a href="https://donpuer.com/puer">Пуер</a>
-        <a href="https://donpuer.com/kytayski-chayi">Китайський чай</a>
-        <a href="https://donpuer.com/posud-ta-aksesuary">Посуд та аксесуари</a>
-        <a href="https://donpuer.com/articles">Статті</a>
-      </nav>
-      <div class="header-icons">
-        <a href="https://donpuer.com/search" aria-label="Пошук"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
-        <a href="https://donpuer.com/profile" aria-label="Профіль"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
-        <a class="header-cart" href="https://donpuer.com" aria-label="Кошик"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4h2l2.2 11h11L21 7H6.2"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg></a>
-      </div>
-    </div>
-  </header>
-
-  <main>
-    <section class="intro wrap">
-      <p class="crumbs"><a href="https://donpuer.com">Головна</a> <span>/</span> Як заварювати</p>
-      <h1>Скільки листа, яка вода і скільки секунд</h1>
-      <p class="lede">Оберіть чай, посуд і бажану міцність. Калькулятор порахує вагу листа, температуру і час кожного проливу, а таймер підкаже, коли зливати настій.</p>
-    </section>
-
-    <section id="calc" class="calc wrap" aria-labelledby="calc-title">
-      <h2 id="calc-title" class="sr-only">Інтерактивний калькулятор заварювання та проливів</h2>
-
-      <div class="calc__controls">
-        <fieldset class="field">
-          <legend>Вид чаю</legend>
-          <div class="chips" data-group="tea"></div>
-        </fieldset>
-        <fieldset class="field">
-          <legend>Посуд і об’єм</legend>
-          <div class="chips" data-group="vessel"></div>
-        </fieldset>
-        <fieldset class="field">
-          <legend>Міцність</legend>
-          <div class="segmented" data-group="strength"></div>
-        </fieldset>
-
-      </div>
-
-        <aside class="tips" aria-labelledby="tips-title" aria-live="polite">
-          <h3 id="tips-title">Тонкощі для новачків <span class="tips__mode" data-out="tipsMode">для гайвані</span></h3>
-          <ol class="tips__list" data-out="tips"></ol>
-          <p class="tips__source">Цифри звірені з рекомендаціями на картках чаю donpuer.com.</p>
-        </aside>
-
-      <div class="calc__result" aria-live="polite">
-        <div class="result-head">
-          <p class="result-head__tea" data-out="title">Шу Пуер у гайвані 150 мл</p>
-          <p class="result-head__note" data-out="note"></p>
-        </div>
-
-        <dl class="stats">
-          <div class="stat"><dt>Лист</dt><dd><span data-out="grams">7</span><small> г</small></dd><p class="stat__sub" data-out="gramsSub"></p></div>
-          <div class="stat"><dt>Вода</dt><dd data-out="temp">90–95 °C</dd><p class="stat__sub" data-out="tempSub">гарячий, не крутий окріп</p></div>
-          <div class="stat"><dt>Промивка</dt><dd data-out="rinse">2 × 5 с</dd><p class="stat__sub" data-out="rinseSub">воду одразу зливайте</p></div>
-        </dl>
-
-        <div class="brew">
-          <div class="timer" data-state="idle">
-            <svg class="timer__ring" viewBox="0 0 200 200" aria-hidden="true">
-              <circle class="timer__track" cx="100" cy="100" r="90"/>
-              <circle class="timer__progress" cx="100" cy="100" r="90" pathLength="1000"/>
-              <circle class="timer__knob" cx="100" cy="10" r="5"/>
-            </svg>
-            <span class="timer__halo" aria-hidden="true"></span>
-            <div class="timer__bowl" aria-hidden="true"><span class="timer__liquor"></span></div>
-            <div class="timer__face">
-              <p class="timer__label" data-out="timerLabel">Пролив 1</p>
-              <p class="timer__time" data-out="timerTime" role="timer">0:10</p>
-            </div>
-          </div>
-          <div class="timer__actions">
-            <button class="btn btn--dark" type="button" data-action="toggle">Почати пролив</button>
-            <button class="btn btn--ghost" type="button" data-action="reset">Скинути</button>
-            <button class="btn btn--icon" type="button" data-action="sound" aria-pressed="true" aria-label="Тихий сигнал наприкінці проливу" title="Тихий сигнал наприкінці проливу">
-              <svg class="i-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>
-              <svg class="i-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 9.5-4.9M18 11v5l1.5 2H8"/><path d="M10 20.5a2 2 0 0 0 4 0M4 4l16 16"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <div class="infusions">
-          <h3><span data-out="listTitle">Проливи</span> <span class="infusions__hint" data-out="sessionHint">натисніть рядок, щоб обрати</span></h3>
-          <ol class="infusions__list" data-out="list"></ol>
-        </div>
-      </div>
-    </section>
-
-    <section class="picks wrap" aria-labelledby="picks-title">
-      <div class="picks__head">
-        <h2 id="picks-title">Що заварити за цим рецептом</h2>
-        <a class="link-more" href="https://donpuer.com/kytayski-chayi" data-out="picksLink">Весь каталог</a>
-      </div>
-      <div class="picks__grid" data-out="picks"></div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="wrap site-footer__inner">
-      <img src="logo.svg" alt="Don Puer" width="80" height="42" class="site-footer__logo">
-      <p>Концепт двох модулів для <a href="https://donpuer.com">donpuer.com</a>. Назви, ціни та фото взяті з каталогу магазину 2 грудня 2026 року. Відповіді сомельє формуються в браузері, без відправки даних.</p>
-      <p class="site-footer__credit">Дизайн і розробка: Derliuk Studio</p>
-    </div>
-  </footer>
-
-  <!-- AI Чайний Сомельє -->
-  <div id="sommelier" class="somm" data-open="false">
-    <button class="somm__fab" type="button" aria-controls="somm-panel" aria-expanded="false">
-      <span class="somm__fab-icon" aria-hidden="true">
-        <svg width="26" height="26" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 14h18v3a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8v-3Z"/><path d="M23 16h1.5a3 3 0 0 1 0 6H22"/><path d="M10 10c0-2 2-2 2-4M15 10c0-2 2-2 2-4"/><path d="M4 28h20"/></svg>
-      </span>
-      <span class="somm__fab-text">Чайний Сомельє</span>
+<!-- Шапка donpuer.com -->
+<header class="dp-header" id="top">
+  <nav class="dp-header__nav" aria-label="Головне меню">
+    <a class="dp-logo-link" href="https://donpuer.com/" target="_blank" rel="noopener" aria-label="Don Puer, головна"><img src="assets/logo.svg" alt="Don Puer" width="120" height="63"></a>
+    <ul class="dp-links">
+      <li><a class="dp-btn dp-btn--catalog" href="https://donpuer.com/search" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4.5" y="4.5" width="6" height="6" rx="1"/><rect x="13.5" y="4.5" width="6" height="6" rx="1"/><rect x="4.5" y="13.5" width="6" height="6" rx="1"/><rect x="13.5" y="13.5" width="6" height="6" rx="1"/></svg>Каталог</a></li>
+      <li class="dp-desk"><a class="dp-btn" href="https://donpuer.com/articles" target="_blank" rel="noopener">Блог</a></li>
+      <li class="dp-desk"><a class="dp-btn" href="https://donpuer.com/horeca" target="_blank" rel="noopener">HoReCa</a></li>
+      <li class="dp-desk"><a class="dp-btn dp-btn--calc" href="#calc" aria-current="page"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2.5h6"/></svg>Калькулятор<em>new</em></a></li>
+    </ul>
+  </nav>
+  <div class="dp-header__tools">
+    <form class="dp-search" action="https://donpuer.com/search" method="get" target="_blank" role="search">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+      <input type="search" name="search" placeholder="Пошук" aria-label="Пошук на donpuer.com" autocomplete="off">
+    </form>
+    <a class="dp-btn dp-phone" href="tel:+380977424674" aria-label="Подзвонити: 097 742 46 74"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M8.6 3.2 10.5 7.6a1.5 1.5 0 0 1-.1 1.4L8.5 11.4c.7 1.4 2.2 2.9 3.6 3.6l2.3-1.9a1.5 1.5 0 0 1 1.4-.1l4.4 2a1.5 1.5 0 0 1 .9 1.5A5 5 0 0 1 16.2 21C9.4 21 3 14.6 3 7.8a5 5 0 0 1 4.1-4.9 1.5 1.5 0 0 1 1.5.3Z"/></svg><span>097 742 46 74</span></a>
+    <button type="button" class="dp-tray" data-header-tray aria-label="Мій чайний піднос">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h2.4l2.4 11.4a1.5 1.5 0 0 0 1.5 1.1h8.4a1.5 1.5 0 0 0 1.5-1.1L20.5 7H6"/><circle cx="9" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg>
+      <span class="dp-tray__sum" data-tray-sum>0 грн</span><em class="dp-tray__n" data-tray-n hidden>0</em>
     </button>
-
-    <section id="somm-panel" class="somm__panel" role="dialog" aria-label="AI Чайний Сомельє" hidden>
-      <header class="somm__head">
-        <div class="somm__avatar" aria-hidden="true">茶</div>
-        <div>
-          <p class="somm__name">AI Чайний Сомельє</p>
-          <p class="somm__status"><span class="dot"></span> Майстер Don Puer на зв’язку</p>
-        </div>
-        <button class="somm__close" type="button" aria-label="Згорнути сомельє">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
-        </button>
-      </header>
-
-      <div class="somm__log" aria-live="polite"></div>
-
-      <div class="somm__dock">
-        <div class="somm__chips" id="somm-chips" aria-label="Готові питання"></div>
-        <button class="somm__hints" type="button" aria-controls="somm-chips" aria-expanded="false" hidden>Підказки <span aria-hidden="true">▾</span></button>
-      </div>
-
-      <form class="somm__form" autocomplete="off">
-        <label class="sr-only" for="somm-input">Ваше питання</label>
-        <input id="somm-input" type="text" placeholder="Напишіть, який чай шукаєте…" maxlength="200">
-        <button type="submit" aria-label="Надіслати">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
-        </button>
-      </form>
-    </section>
+    <button type="button" class="dp-burger" aria-expanded="false" aria-controls="dp-menu" aria-label="Мобільне меню"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3.5 6h17M3.5 12h17M3.5 18h17"/></svg></button>
   </div>
+  <div class="dp-menu" id="dp-menu" hidden>
+    <a href="https://donpuer.com/puer" target="_blank" rel="noopener">Пуер</a>
+    <a href="https://donpuer.com/kytayski-chayi" target="_blank" rel="noopener">Китайський чай</a>
+    <a href="https://donpuer.com/posud-ta-aksesuary" target="_blank" rel="noopener">Посуд та аксесуари</a>
+    <a href="https://donpuer.com/podarunkovi-nabory" target="_blank" rel="noopener">Подарункові набори</a>
+    <a href="https://donpuer.com/articles" target="_blank" rel="noopener">Блог</a>
+    <a href="https://donpuer.com/horeca" target="_blank" rel="noopener">HoReCa</a>
+    <a href="#calc" class="is-cur">Калькулятор заварювання</a>
+    <a href="tel:+380977424674">097 742 46 74</a>
+  </div>
+</header>
 
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+<main id="calc">
+  <section class="intro">
+    <p class="crumbs"><a href="https://donpuer.com/" target="_blank" rel="noopener">Головна</a><span>/</span>Калькулятор заварювання</p>
+    <h1>Калькулятор заварювання <span>та проливів</span></h1>
+    <p class="intro__sub">Оберіть спосіб, чай і посуд: калькулятор порахує грами, температуру й час за рекомендаціями Don Puer і проведе таймером крок за кроком.</p>
+
+    <div class="method" role="radiogroup" aria-label="Спосіб заварювання">
+      <button type="button" class="method__opt" role="radio" data-method="gongfu" aria-checked="true">
+        <span class="method__k">Метод проливу <i>·</i> Гунфу-ча</span>
+        <span class="method__t">5–7 піал із однієї заварки, смак розкривається по-новому без гіркоти (гайвань, чайник, тіпод)</span>
+      </button>
+      <button type="button" class="method__opt" role="radio" data-method="infusion" aria-checked="false">
+        <span class="method__k">Метод настоювання <i>·</i> Простий</span>
+        <span class="method__t">Швидко в чашці, заварнику чи термосі за 3–5 хв — зручно вдома, в офісі чи в дорозі</span>
+      </button>
+    </div>
+    <button type="button" class="method__why" aria-expanded="false" aria-controls="method-diff">У чому різниця?<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg></button>
+    <div class="method__diff" id="method-diff" hidden>
+      <div><b>Смак</b><p>Пролив дає 5–7 коротких настоїв, і кожен звучить по-своєму. Настоювання дає один рівний, насичений смак у великій чашці.</p></div>
+      <div><b>Лист</b><p>Для проливу листа більше, приблизно 7 г на 150 мл, і він віддає все за кілька заходів. Для настоювання вистачить 5–7 г на 500 мл.</p></div>
+      <div><b>Посуд</b><p>Пролив — гайвань, ісинський чайник, піала й чахай. Настоювання — чашка з ситечком, тіпод з кнопкою або термос.</p></div>
+    </div>
+  </section>
+
+  <div class="calc-host" data-method="gongfu" aria-label="Калькулятор заварювання"></div>
+
+  <section class="ware" aria-labelledby="ware-h">
+    <div class="ware__head">
+      <h2 id="ware-h">Посуд під ваш спосіб <span class="ware__stock">в наявності</span></h2>
+      <p class="ware__sub" data-ware-sub>Для проливу: гайвань, тіпод, піала й ісинський чайник.</p>
+    </div>
+    <div class="ware__grid" data-ware-grid></div>
+  </section>
+</main>
+
+<footer class="dp-footer">
+  <div class="dp-footer__in">
+    <div class="dp-footer__col">
+      <img class="dp-footer__logo" src="assets/logo.svg" alt="Don Puer" width="120" height="63" loading="lazy">
+      <h3>Графік</h3>
+      <p class="dp-days" aria-label="Щодня"><span>пн</span><span>вт</span><span>ср</span><span>чт</span><span>пт</span><span>сб</span><span>нд</span></p>
+      <p class="dp-hours">09:00–18:00</p>
+    </div>
+    <div class="dp-footer__col">
+      <h3>Контакти</h3>
+      <p class="dp-muted">Номер телефону</p>
+      <p><a href="tel:+380977424674">097 742 46 74</a><br><a href="tel:+380959483015">095 948 30 15</a></p>
+      <p class="dp-muted">Електронна пошта</p>
+      <p><a href="mailto:donpuer17@gmail.com">donpuer17@gmail.com</a></p>
+      <p class="dp-social">
+        <a href="https://www.instagram.com/donpuershop/" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://t.me/donpuerua" target="_blank" rel="noopener">Telegram</a>
+        <a href="https://wa.me/380977424674" target="_blank" rel="noopener">WhatsApp</a>
+        <a href="https://www.tiktok.com/@donpuerstore" target="_blank" rel="noopener">TikTok</a>
+        <a href="https://www.youtube.com/@DonPuerShop" target="_blank" rel="noopener">YouTube</a>
+      </p>
+    </div>
+    <div class="dp-footer__col">
+      <h3>Категорії</h3>
+      <p><a href="https://donpuer.com/horeca" target="_blank" rel="noopener">HoReCa</a></p>
+      <p><a href="https://donpuer.com/puer" target="_blank" rel="noopener">Пуер</a></p>
+      <p><a href="https://donpuer.com/posud-ta-aksesuary" target="_blank" rel="noopener">Посуд і аксесуари</a></p>
+      <p><a href="https://donpuer.com/kytayski-chayi" target="_blank" rel="noopener">Китайський чай</a></p>
+    </div>
+    <div class="dp-footer__col">
+      <h3>Покупцям</h3>
+      <p><a href="https://donpuer.com/delivery-payment" target="_blank" rel="noopener">Доставка і оплата</a></p>
+      <p><a href="https://donpuer.com/return-policy" target="_blank" rel="noopener">Умови повернення</a></p>
+      <p><a href="https://donpuer.com/about-shop" target="_blank" rel="noopener">Про магазин</a></p>
+      <p><a href="https://donpuer.com/contacts" target="_blank" rel="noopener">Контакти</a></p>
+      <p><a href="https://donpuer.com/offer" target="_blank" rel="noopener">Публічний договір</a></p>
+    </div>
+  </div>
+  <p class="dp-footer__copy"><span>©donpuer всі права захищені 2026</span><span>Концепт калькулятора і AI-сомельє: Derliuk Studio</span></p>
+</footer>
+
+<!-- AI Чайний Сомельє: плаваючий віджет -->
+<div class="stage" data-view="desk"><div class="host" data-c="1"></div></div>
+
+<script src="js/calc.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/site.js"></script>
 </body>
 </html>
