@@ -98,6 +98,24 @@
     red: '#9C4220',
     green: '#C9BC72',
   };
+  /* міцність змінює густоту настою: м'яко світліше, міцно глибше */
+  function mixHex(a, b, t) {
+    const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const [x, y] = [p(a), p(b)];
+    return `#${x
+      .map((v, i) =>
+        Math.round(v + (y[i] - v) * t)
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')}`;
+  }
+  const STR_MIX = { soft: ['#FAF6F2', 0.3], strong: ['#2E2019', 0.24] };
+  const liqFor = (tea, str) => {
+    const base = NLIQ[tea] || LIQ[tea],
+      m = STR_MIX[str];
+    return m ? mixHex(base, m[0], m[1]) : base;
+  };
   /* каліграфічні ієрогліфи сорту (контури з js/native-calc-glyphs.js) */
   const HZ_TEA = { shu: '熟', shen: '生', oolong: '乌龙', red: '红', green: '绿' };
   const HZ = window.DP_HANZI || {};
@@ -116,6 +134,10 @@
   const seal = () =>
     `<svg class="dp-calc-seal" viewBox="-120 -120 1240 1240" aria-hidden="true" focusable="false"
       ><rect class="dp-calc-seal-f" x="-90" y="-90" width="1180" height="1180" rx="90"/>${glyph('茶', 0, 0, 1000)}</svg>`;
+  /* міні-печатка «виконано» */
+  const stamp = (cls = '') =>
+    `<svg class="dp-calc-stamp ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"
+      ><rect x="2.5" y="2.5" width="19" height="19" rx="4.5"/><path d="M7.4 12.4 10.6 15.4 16.8 8.6"/></svg>`;
   function leaves(tea, bed, n = 15) {
     const r = rng(TK.indexOf(tea) * 97 + 11 + Math.round(bed.w));
     let out = '';
@@ -182,26 +204,44 @@
         <circle class="dp-calc-medal-ring" cx="110" cy="110" r="101" pathLength="100"/>
       </svg>`;
   }
-  /* бамбукова решітка чабані під посудом (№4): планки, краплі, відблиск води */
+  /* світла бамбукова чабань (№4): палуба з ламелями, бортик, піддон, стік крізь решітку */
   function chaban(id) {
-    const slats = Array.from(
-      { length: 15 },
-      (_, i) => `<path d="M${43 + i * 15.3} 239.5v9"/>`,
-    ).join('');
-    const drips = [62, 96, 131, 169, 204, 238]
-      .map((x, i) => `<circle class="dp-calc-drip" cx="${x}" cy="240" r="1.5" style="--k:${i}"/>`)
+    const n = 14;
+    const gaps = Array.from({ length: n - 1 }, (_, i) => {
+      const k = (i + 1) / n;
+      return `<path d="M${(46 + 208 * k).toFixed(1)} 222L${(22 + 256 * k).toFixed(1)} 246"/>`;
+    }).join('');
+    const drips = [70, 104, 136, 166, 198, 230]
+      .map(
+        (x, i) =>
+          `<path class="dp-calc-drip" style="--k:${i}" d="M${x} 247.6c-1.3 1.9-2 2.9-2 3.8a2 2 0 0 0 4 0c0-.9-.7-1.9-2-3.8z"/>`,
+      )
       .join('');
     return `
       <g class="dp-calc-chaban">
-        <defs><clipPath id="${id}-cb"><rect x="30" y="236" width="240" height="15" rx="3"/></clipPath></defs>
-        <rect class="dp-calc-cb-frame" x="30" y="236" width="240" height="15" rx="3"/>
+        <defs><clipPath id="${id}-cb"><path d="M46 222H254L278 246H22Z"/></clipPath></defs>
+        <path class="dp-calc-cb-tray" d="M18 246H282V254a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4z"/>
+        <path class="dp-calc-cb-lip" d="M18 246H282"/>
+        <path class="dp-calc-cb-deck" d="M46 222H254L278 246H22Z"/>
         <g clip-path="url(#${id}-cb)">
-          <g class="dp-calc-cb-slats">${slats}</g>
-          <rect class="dp-calc-cb-sheen" x="20" y="236" width="44" height="15"/>
-          ${drips}
+          <g class="dp-calc-cb-gaps">${gaps}</g>
+          <path class="dp-calc-cb-sheen" d="M30 222h50l-6 24H8z"/>
+          <ellipse class="dp-calc-cb-shadow" cx="150" cy="236" rx="92" ry="7"/>
         </g>
+        <path class="dp-calc-cb-rim" d="M46 222H254L278 246H22Z"/>
+        <g class="dp-calc-cb-drips">${drips}</g>
       </g>`;
   }
+  /* блики кераміки / скла поверх силуету */
+  const GLINT = {
+    gaiwan:
+      '<path class="dp-calc-glint" d="M74 124c2 26 14 50 34 66"/><path class="dp-calc-glint dp-calc-glint--s" d="M204 122c6 2 12 5 18 10"/>',
+    pot: '<path class="dp-calc-glint" d="M92 134c-4 24 4 46 22 60"/><ellipse class="dp-calc-glint-d" cx="128" cy="124" rx="12" ry="2.6"/>',
+    xishi:
+      '<path class="dp-calc-glint" d="M88 150c0 22 10 40 28 50"/><ellipse class="dp-calc-glint-d" cx="126" cy="128" rx="13" ry="2.8"/>',
+    tipod:
+      '<path class="dp-calc-glint" d="M103 80v118"/><path class="dp-calc-glint dp-calc-glint--s" d="M196 84v40"/>',
+  };
   function scene(o = {}) {
     const id = `dpcs${++uid}`;
     const clips = Object.entries(VDEF)
@@ -228,16 +268,20 @@
                 <g class="dp-calc-rip" data-cy="${surf}" data-cx="150">${ripple.repeat(3)}</g>
               </g>
               <g class="dp-calc-leaves"></g>
+              <path class="dp-calc-shade" d="${d.clip}"/>
             </g>
             ${pre(d.front)}
+            ${GLINT[type] || ''}
             <g class="dp-calc-lid" style="--open:${d.lidOpen}">${pre(d.lid)}</g>
           </g>
         </g>`;
     };
     return `
-      <svg class="dp-calc-scene" viewBox="0 26 300 226" aria-hidden="true" focusable="false">
+      <svg class="dp-calc-scene${o.chaban ? ' dp-calc-scene--cb' : ''}" viewBox="0 26 300 ${o.chaban ? 234 : 226}"
+        aria-hidden="true" focusable="false">
         <defs>${clips}</defs>
         ${o.chaban ? chaban(id) : '<ellipse class="dp-calc-floor" cx="150" cy="238" rx="112" ry="7"/>'}
+        <ellipse class="dp-calc-ground" cx="150" cy="${o.chaban ? 234 : 236}" rx="84" ry="5.5"/>
         <g class="dp-calc-steam">
           <path d="M127 74c-9-11 8-17 0-28c-7-9 7-14 0-22"/>
           <path d="M150 68c-10-12 9-18 0-30c-8-10 8-15 0-24"/>
@@ -416,10 +460,16 @@
   /* ---------- контроли ---------- */
   const thumb = (k) =>
     `<span class="dp-calc-thumb" role="img" aria-label="${esc(PHOTO_ALT[k] || TEAS[k].label)}"
-      style="background-image:url('${PHOTO_DATA[k]}');--liq:${LIQ[k]}"></span>`;
+      style="--tc:${NLIQ[k]};--liq:${LIQ[k]}"
+      ><i class="dp-calc-thumb-i" style="background-image:url('${PHOTO_DATA[k]}')"></i></span>`;
+  const VICON_HL = {
+    gaiwan: '<path d="M16.5 21.5c1 5.6 4.4 9.6 9.4 11.4"/><path d="M20 13.4c3-1.4 7-2 11-2"/>',
+    pot: '<path d="M13.6 26c.4 5 3.6 8.6 8.8 10.4"/><path d="M27 14.4c2-.8 5-.9 8-.2"/>',
+    long: '<path d="M21.6 12.4l-1.6 25"/>',
+  };
   const vIcon = (type) =>
     `<svg class="dp-calc-vico" viewBox="0 0 64 48" fill="currentColor" aria-hidden="true"
-      >${VICON[type]}</svg>`;
+      >${VICON[type]}<g class="dp-calc-vico-hl">${VICON_HL[type] || ''}</g></svg>`;
   /* іконки міцності: 1–3 чайні листки, вогники або краплі */
   const SICON = {
     // ботанічний лист: черешок, асиметрична пластина, центральна і бічні жилки
@@ -623,7 +673,55 @@
     let prevDone = new Set(),
       phase = 'idle',
       pourT = 0,
-      prevKey = '';
+      prevKey = '',
+      prevVes = '',
+      tipKey = '',
+      tipNow = -2,
+      tipPh = '';
+    const tipDone = new Set();
+    // which tip matters right now: before start warm-up and rinse, while brewing the timing tip,
+    // after a pour the serving tip
+    const tipCur = () => {
+      const n = E.tips().length,
+        long = E.calc().long,
+        ph = E.tm.phase;
+      if (ph === 'running') return long ? 1 : 2;
+      if (ph === 'done' || E.st.done.size) return Math.min(n - 1, long ? 2 : 3);
+      const first = [0, 1].find((i) => !tipDone.has(i));
+      return first == null ? -1 : first;
+    };
+    const tipSync = (force) => {
+      const cur = tipCur(),
+        ph = E.tm.phase;
+      if (!force && cur === tipNow && ph === tipPh) return;
+      const phChanged = ph !== tipPh;
+      tipNow = cur;
+      tipPh = ph;
+      const n = E.tips().length;
+      $$('[data-tip]', root).forEach((el) => {
+        const i = Number(el.dataset.tip);
+        el.classList.toggle('is-done', tipDone.has(i));
+        el.classList.toggle('is-now', i === cur && !tipDone.has(i));
+      });
+      $$('[data-tip-done]', root).forEach((b) => {
+        const on = tipDone.has(Number(b.dataset.tipDone));
+        b.setAttribute('aria-pressed', String(on));
+        const l = $('.dp-calc-tdl', b);
+        if (l) l.textContent = on ? 'Виконано' : 'Позначити виконаним';
+      });
+      $$('[data-tipcount]', root).forEach((el) => {
+        el.textContent = `виконано ${tipDone.size} з ${n}`;
+      });
+      root.style.setProperty('--tp', (tipDone.size / n).toFixed(3));
+      root.style.setProperty('--tn', String(n));
+      // №6: the ritual follows the brew when the phase changes
+      if (phChanged && cur >= 0) $$('.dp-calc-rites', root).forEach((box) => riteSel(box, cur));
+    };
+    const tipToggle = (i, on) => {
+      if (on ?? !tipDone.has(i)) tipDone.add(i);
+      else tipDone.delete(i);
+      tipSync(true);
+    };
     root.addEventListener('click', (e) => {
       const page = e.target.closest('.dp-calc-page');
       if (page) {
@@ -640,6 +738,25 @@
       }
       const rite = e.target.closest('[data-rite]');
       if (rite) riteSel(rite.parentElement, Number(rite.dataset.rite));
+      const td = e.target.closest('[data-tip-done]');
+      if (td) {
+        tipToggle(Number(td.dataset.tipDone));
+        return;
+      }
+      const nx = e.target.closest('[data-rite-next]');
+      if (nx) {
+        const box = nx.closest('.dp-calc-rites'),
+          i = Number(nx.dataset.riteNext),
+          n = $$('[data-rite]', box).length;
+        tipToggle(i, true);
+        riteSel(box, (i + 1) % n);
+        const t = $(`[data-rite="${(i + 1) % n}"]`, box);
+        t && t.focus({ preventScroll: true });
+        return;
+      }
+      const tap = e.target.closest('[data-tip-tap]');
+      if (tap && !e.target.closest('a,button:not([data-tip-tap])'))
+        tipToggle(Number(tap.dataset.tip));
       const b = e.target.closest('[data-set],[data-act],[data-pour]');
       if (!b || !root.contains(b)) return;
       if (b.dataset.set) {
@@ -652,7 +769,20 @@
         E.set(b.dataset.set, b.dataset.v);
       } else if (b.dataset.act === 'toggle') E.toggle();
       else if (b.dataset.act === 'reset') E.reset();
-      else if (b.dataset.pour != null) E.select(Number(b.dataset.pour));
+      else if (b.dataset.act === 'ask') {
+        const st = E.st;
+        document.dispatchEvent(
+          new CustomEvent('dp:ask-sommelier', {
+            detail: {
+              kind: st.tea,
+              teaName: TEAS[st.tea].label,
+              vesselName: VESSELS[st.vessel].label,
+              method: VESSELS[st.vessel].m,
+              root,
+            },
+          }),
+        );
+      } else if (b.dataset.pour != null) E.select(Number(b.dataset.pour));
     });
     $$('.dp-calc-stage', root).forEach((w) => bindScene(root, w));
     const paint = () => {
@@ -661,6 +791,9 @@
       root.dataset.phase = ph;
       root.style.setProperty('--f', f.toFixed(4));
       root.style.setProperty('--prog', ((E.st.idx + f) / E.pours().length).toFixed(4));
+      const pn = E.pours().length;
+      root.style.setProperty('--pn', String(pn));
+      root.style.setProperty('--pp', Math.min(1, (E.st.idx + f) / Math.max(1, pn - 1)).toFixed(4));
       if (ph === 'running' && phase !== 'running' && !RM) {
         slosh(root);
         root.classList.add('is-pouring');
@@ -680,6 +813,7 @@
       $$('[data-o="btn"]', root).forEach((el) => {
         if (el.textContent !== E.btn()) el.textContent = E.btn();
       });
+      tipSync();
       o.paint && o.paint(E, f);
     };
     const render = () => {
@@ -696,7 +830,19 @@
       const key = st.tea + st.vessel;
       if (prevKey && key !== prevKey) slosh(root);
       prevKey = key;
-      root.style.setProperty('--liq', NLIQ[st.tea] || LIQ[st.tea]);
+      if (prevVes && prevVes !== st.vessel && !RM) {
+        root.classList.remove('is-wob');
+        void root.offsetWidth;
+        root.classList.add('is-wob');
+        clearTimeout(root._wb);
+        root._wb = setTimeout(() => root.classList.remove('is-wob'), 900);
+      }
+      prevVes = st.vessel;
+      root.style.setProperty('--liq', liqFor(st.tea, st.strength));
+      root.dataset.str = st.strength;
+      $$('[data-o="teaName"]', root).forEach((el) => {
+        el.textContent = TEAS[st.tea].label.toLowerCase();
+      });
       $$('[data-hz]', root).forEach((el) => {
         if (el.dataset.key === st.tea) return;
         el.dataset.key = st.tea;
@@ -732,6 +878,14 @@
         if (el._html !== html) {
           el._html = html;
           el.innerHTML = html;
+          const k = E.tips()
+            .map((t) => t[0])
+            .join('|');
+          if (k !== tipKey) {
+            if (tipKey) tipDone.clear();
+            tipKey = k;
+          }
+          tipNow = -2;
           if (el.querySelector('[data-rite]')) riteSel(el, el._rite || 0);
           o.afterTips && o.afterTips(el);
         }
@@ -768,28 +922,49 @@
     '<path d="M3.5 6h9.5v6.5a4 4 0 0 1-4 4h-1.5a4 4 0 0 1-4-4z"/><path d="M13 8.5l3.4-2.2"/><path d="M14.5 15h6l-.7 3.6a1.6 1.6 0 0 1-1.6 1.3h-1.4a1.6 1.6 0 0 1-1.6-1.3z"/>',
     '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   ];
+  const head = (h) => esc(h.replace(/\.$/, ''));
+  const NOWTAG = '<span class="dp-calc-nowtag">зараз</span>';
+  /* №4: картки-пам'ятки майстра з тонкими кутиками і чек-печаткою */
   const tipShop = ([h, d], i) => `
-    <article class="dp-calc-tip dp-calc-tcard">
-      <span class="dp-calc-tcard-i"
-        ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${TIP_ICON[i % 5]}</svg></span>
-      <span class="dp-calc-tcard-n">Крок ${i + 1}</span>
-      <h4>${esc(h.replace(/\.$/, ''))}</h4>
+    <article class="dp-calc-tip dp-calc-tcard" data-tip="${i}" data-tip-tap>
+      <span class="dp-calc-tcard-top"
+        ><span class="dp-calc-tcard-i"
+          ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${TIP_ICON[i % 5]}</svg></span
+        ><span class="dp-calc-tcard-n">Крок ${i + 1}</span>${NOWTAG}<button type="button" class="dp-calc-tchk"
+          data-tip-done="${i}" aria-pressed="false" aria-label="Крок ${i + 1} виконано"
+          >${stamp()}</button></span>
+      <h4>${head(h)}</h4>
       <p>${esc(d)}</p>
     </article>`;
-  /* №6: стрічка кроків ритуалу 01–05, текст обраного кроку під нею */
+  /* №6: ритуал 01–05 з чайною лінією; текст обраного кроку під нею */
   const tipRite = ([h, d], i) => `
-    <button type="button" class="dp-calc-rite" role="tab" data-rite="${i}" aria-selected="${!i}"
-      ><b class="dp-calc-num">${String(i + 1).padStart(2, '0')}</b
-      ><span>${esc(h.replace(/\.$/, ''))}</span></button
-    ><div class="dp-calc-rite-p" role="tabpanel" data-rite-p="${i}"${i ? ' hidden' : ''}
-      ><h4>${esc(h.replace(/\.$/, ''))}</h4><p>${esc(d)}</p></div>`;
-  /* №5: порада як сторінка чайної книжки: корінець, закладка-номер, кутик */
+    <button type="button" class="dp-calc-rite" role="tab" data-rite="${i}" data-tip="${i}"
+      aria-selected="${!i}"
+      ><span class="dp-calc-rite-dot"
+        ><b class="dp-calc-num">${String(i + 1).padStart(2, '0')}</b>${stamp()}</span
+      ><span class="dp-calc-rite-t">${head(h)}</span></button
+    ><div class="dp-calc-rite-p" role="tabpanel" data-rite-p="${i}" data-tip="${i}"${i ? ' hidden' : ''}
+      ><span class="dp-calc-rite-i"
+        ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${TIP_ICON[i % 5]}</svg></span
+      ><div class="dp-calc-rite-c"
+        ><h4>${head(h)}${NOWTAG}</h4
+        ><p>${esc(d)}</p
+        ><div class="dp-calc-rite-a"
+          ><button type="button" class="dp-calc-rite-done" data-tip-done="${i}" aria-pressed="false"
+            >${stamp()}<span class="dp-calc-tdl">Позначити виконаним</span></button
+          ><button type="button" class="dp-calc-rite-next" data-rite-next="${i}"
+            >Наступний крок<span aria-hidden="true">→</span></button></div></div></div>`;
+  /* №5: порада як сторінка чайної книжки: корінець, закладка з печаткою, кутик */
   const tipCard = ([h, d], i) => `
-    <article class="dp-calc-tip dp-calc-page">
+    <article class="dp-calc-tip dp-calc-page" data-tip="${i}" data-tip-tap>
       <span class="dp-calc-spine" aria-hidden="true"></span>
-      <span class="dp-calc-mark dp-calc-num">${String(i + 1).padStart(2, '0')}</span>
-      <h4>${esc(h.replace(/\.$/, ''))}</h4>
+      <span class="dp-calc-mark dp-calc-num"
+        ><span>${String(i + 1).padStart(2, '0')}</span>${stamp()}</span>
+      <h4>${head(h)}</h4>
       <p>${esc(d)}</p>
+      <button type="button" class="dp-calc-pchk" data-tip-done="${i}" aria-pressed="false"
+        ><span class="dp-calc-tdl">Позначити виконаним</span></button>
+      ${NOWTAG}
     </article>`;
 
   /* крапки під горизонтальною стрічкою карток на мобільному */
@@ -845,6 +1020,7 @@
     tipShop,
     tipRite,
     seal,
+    stamp,
     dots,
     RM,
   };

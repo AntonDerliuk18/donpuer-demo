@@ -447,6 +447,18 @@
       );
   });
 
+  /* калькулятор → чат: відкриваємо активного сомельє, питання ставить сам чат (js/chat.js) */
+  document.addEventListener('dp:ask-sommelier', () => {
+    const sec = activeChat();
+    if (!sec) return;
+    nudges.hide();
+    sec.classList.remove('is-closed');
+    if (stage.dataset.view === 'mob') return;
+    const r = sec.getBoundingClientRect();
+    if (r.top > innerHeight || r.bottom < 0)
+      sec.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'nearest' });
+  });
+
   /* ================= Панель студії ================= */
   const studioEl = $('#studio'),
     toggle = $('.studio__toggle', studioEl);

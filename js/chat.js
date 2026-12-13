@@ -3434,6 +3434,19 @@
         });
       },
     };
+    /* калькулятор → чат: «Спитати чайного майстра» відповідає лише активний (видимий) чат */
+    document.addEventListener('dp:ask-sommelier', (e) => {
+      const sec = log.closest('.sx');
+      if (!sec || !sec.classList.contains('is-on')) return;
+      const { kind = 'shu', teaName = '', vesselName = '' } = e.detail || {};
+      const v = vesselName ? ` у посуді «${vesselName.toLowerCase()}»` : '';
+      setTimeout(() => {
+        api.ask(
+          { go: 'kind:' + kind },
+          `Є питання по чаю «${teaName}»${v}. Що порадите і що підібрати?`,
+        );
+      }, 320);
+    });
     return api;
   }
   function tactile(el) {

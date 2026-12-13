@@ -55,12 +55,23 @@
       </div>
     </dl>`;
   const TIPS_HEAD = `
-    <div class="dp-calc-rowhead">
+    <div class="dp-calc-rowhead dp-calc-tipshead">
       <h3>Тонкощі для новачків</h3>
       <span class="dp-calc-mut" data-o="tipsMode"></span>
+      <span class="dp-calc-tipcount dp-calc-num" data-tipcount aria-live="polite"></span>
     </div>`;
-  const SRC = `
-    <p class="dp-calc-src">Цифри звірені з рекомендаціями на картках чаю donpuer.com.</p>`;
+  /* підвал «Тонкощів»: місток до AI-сомельє (подія dp:ask-sommelier) */
+  const TIPS_FOOT = (note = true) => `
+    <div class="dp-calc-tipsfoot">
+      ${note ? '<p class="dp-calc-src">Цифри звірені з рекомендаціями на картках чаю donpuer.com.</p>' : ''}
+      <button type="button" class="dp-calc-ask" data-act="ask"
+        ><span class="dp-calc-ask-i" aria-hidden="true"
+          ><svg viewBox="0 0 24 24" focusable="false"
+            ><path d="M4.5 6.5a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H11l-4.2 3.6c-.5.4-1.3.1-1.3-.6v-3A3 3 0 0 1 4.5 13.5z"/><path d="M9 9.2h6M9 12h3.6"/></svg></span
+        ><span class="dp-calc-ask-t"
+          ><span>Є питання чи підібрати <b data-o="teaName"></b>?</span
+          ><em>Спитати чайного майстра<span aria-hidden="true"> →</span></em></span></button>
+    </div>`;
 
   /* ---------- 4. Світла Чабань: картка каталогу з печаткою (спадкоємець Чабані) ---------- */
   function mountShop(root, E) {
@@ -107,12 +118,12 @@
       </div>
     </div>
   </div>
-  <section class="dp-calc-s4-tips">
+  <section class="dp-calc-s4-tips dp-calc-tipsbox">
     ${TIPS_HEAD}
     <div class="dp-calc-tips" data-tips></div>
     <div class="dp-calc-dotsbox" aria-hidden="true"></div>
+    ${TIPS_FOOT()}
   </section>
-  ${SRC}
 </div>`;
     const track = root.querySelector('[data-tips]'),
       sync = K.dots(track, root.querySelector('.dp-calc-dotsbox'));
@@ -168,11 +179,11 @@
       </div>
     </div>
   </div>
-  <section class="dp-calc-s5-tips dp-calc-book">
+  <section class="dp-calc-s5-tips dp-calc-book dp-calc-tipsbox">
     ${TIPS_HEAD}
     <div class="dp-calc-s5-list" data-tips></div>
+    ${TIPS_FOOT()}
   </section>
-  ${SRC}
 </div>`;
     K.wire(root, E);
   }
@@ -193,7 +204,7 @@
     </div>
     <div class="dp-calc-s6-row">
       <span class="dp-calc-k">Чай</span>
-      <div class="dp-calc-strip dp-calc-s6-teas">${K.ctl.tea('dp-calc-chip')}</div>
+      <div class="dp-calc-strip dp-calc-s6-teas">${K.ctl.tea('dp-calc-chip dp-calc-s6-tea')}</div>
     </div>
     <div class="dp-calc-s6-row">
       <span class="dp-calc-k">Посуд</span>
@@ -217,11 +228,15 @@
       </div>
     </div>
     ${BTNS('dp-calc-s6-btns')}
-    <div class="dp-calc-steps" data-steps></div>
+    <div class="dp-calc-s6-path">
+      <span class="dp-calc-s6-line" aria-hidden="true"><i></i></span>
+      <div class="dp-calc-steps" data-steps></div>
+    </div>
   </section>
-  <section class="dp-calc-s6-tips" aria-label="Тонкощі для новачків">
+  <section class="dp-calc-s6-tips dp-calc-tipsbox" aria-label="Тонкощі для новачків">
     ${TIPS_HEAD}
     <div class="dp-calc-rites" role="tablist" aria-label="Кроки ритуалу" data-tips></div>
+    ${TIPS_FOOT()}
   </section>
 </div>`;
     K.wire(root, E, { tip: K.tipRite });
