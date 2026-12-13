@@ -43,12 +43,53 @@
         dx = Math.round((r() - 0.5) * 60),
         rz = Math.round((r() - 0.5) * 300);
       const place = `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot}) scale(${sc.toFixed(2)})`;
+      // float in the pour: rise, swirl, settle back (values per leaf)
+      const fx = Math.round((r() - 0.5) * 26),
+        fy = -Math.round(12 + r() * 26 + (i % 3) * 4),
+        fr = Math.round((r() - 0.5) * 140),
+        fd = (r() * 0.35).toFixed(2);
       out += `
         <g class="dp-calc-lf" style="--dl:${delay}s;--dx:${dx}px;--rz:${rz}deg">
-          <g transform="${place}">${LEAF_SHAPE[tea](r)}</g>
+          <g class="dp-calc-lfx" style="--fx:${fx}px;--fy:${fy}px;--fr:${fr}deg;--fd:${fd}s">
+            <g transform="${place}">${LEAF_SHAPE[tea](r)}</g>
+          </g>
         </g>`;
     }
     return out;
+  }
+  /* ---------- жива вода: дві хвилі, що біжать назустріч ---------- */
+  // Periodic wave from x0 to x1 (wavelength L, amplitude a) closed down to `deep`.
+  function wavePath(y, deep, a, L = 60, x0 = -60, x1 = 420, open = false) {
+    let d = `M${x0} ${y} q${L / 4} ${-a} ${L / 2} 0`;
+    for (let x = x0 + L / 2; x < x1; x += L / 2) d += ` t${L / 2} 0`;
+    return open ? d : `${d} V${deep} H${x0} Z`;
+  }
+  // cx = horizontal pivot of the slosh; the level itself is moved by .dp-calc-liq
+  function water(y, deep, cx) {
+    return `
+      <g class="dp-calc-slosh" style="transform-origin:${cx}px ${y}px">
+        <g class="dp-calc-amp" style="transform-origin:${cx}px ${y}px">
+          <path class="dp-calc-wave dp-calc-wave--b" d="${wavePath(y - 1, deep, 2.6, 74)}"/>
+          <path class="dp-calc-wave dp-calc-wave--f" d="${wavePath(y + 1, deep, 2, 60)}"/>
+          <path class="dp-calc-surf" d="${wavePath(y + 1, deep, 2, 60, -60, 420, true)}"/>
+        </g>
+      </g>`;
+  }
+  /* круглий медальйон-таймер (№6): настій піднімається всередині кола */
+  function medal() {
+    const id = `dpcm${++uid}`;
+    return `
+      <svg class="dp-calc-medal-svg" viewBox="0 0 220 220" aria-hidden="true" focusable="false">
+        <defs><clipPath id="${id}"><circle cx="110" cy="110" r="94"/></clipPath></defs>
+        <circle class="dp-calc-medal-bg" cx="110" cy="110" r="106"/>
+        <g clip-path="url(#${id})">
+          <g class="dp-calc-liq" style="--h:196px">${water(16, 230, 110)}</g>
+          <g class="dp-calc-leaves" data-medal-leaves></g>
+          <g class="dp-calc-rip" data-cy="16"></g>
+        </g>
+        <circle class="dp-calc-medal-track" cx="110" cy="110" r="101"/>
+        <circle class="dp-calc-medal-ring" cx="110" cy="110" r="101" pathLength="100"/>
+      </svg>`;
   }
   function scene() {
     const id = `dpcs${++uid}`;
@@ -61,20 +102,20 @@
         top = type === 'tipod' ? 6 : 18,
         surf = d.top - 6;
       const ripple = `<ellipse cx="150" cy="${surf}" rx="96" ry="5"/>`;
+      const deep = d.bottom + 20;
       return `
         <g class="dp-calc-v" data-vk="${vk}">
           <g transform="translate(150 232) scale(${sc}) translate(-150 -232)">
             ${pre(d.back)}
-            <g class="dp-calc-leaves"></g>
             <g class="dp-calc-pour">
               <path class="dp-calc-pw" d="M150 ${top}V${d.bottom}"/>
               <path class="dp-calc-pc" d="M150 ${top}V${d.bottom}"/>
             </g>
             <g clip-path="url(#${id}-${type})">
               <g class="dp-calc-liq" style="--h:${d.bottom - d.top + 4}px">
-                <rect x="40" y="${surf}" width="220" height="${d.bottom - d.top + 20}"/>
-                <ellipse cx="150" cy="${surf}" rx="110" ry="4" class="dp-calc-surf"/>
+                ${water(surf, deep, 150)}
               </g>
+              <g class="dp-calc-leaves"></g>
               <g class="dp-calc-rip" data-cy="${surf}">${ripple.repeat(3)}</g>
             </g>
             ${pre(d.front)}
@@ -87,9 +128,9 @@
         <defs>${clips}</defs>
         <ellipse class="dp-calc-floor" cx="150" cy="238" rx="112" ry="7"/>
         <g class="dp-calc-steam">
-          <path d="M128 70c-9-13 9-19 0-34"/>
-          <path d="M150 64c-9-13 9-19 0-34"/>
-          <path d="M172 70c-9-13 9-19 0-34"/>
+          <path d="M127 74c-9-11 8-17 0-28c-7-9 7-14 0-22"/>
+          <path d="M150 68c-10-12 9-18 0-30c-8-10 8-15 0-24"/>
+          <path d="M173 74c-8-11 8-16 0-27c-7-9 6-13 0-21"/>
         </g>
         ${VK.map(vessel).join('')}
       </svg>`;
@@ -108,9 +149,18 @@
       }
     });
   }
+  const MEDAL_BED = { cx: 110, y: 200, w: 124, curve: 12, s: 0.95 };
+  function medalUpdate(svg, E) {
+    const lv = $('[data-medal-leaves]', svg);
+    if (lv && lv.dataset.key !== E.st.tea) {
+      lv.dataset.key = E.st.tea;
+      lv.innerHTML = leaves(E.st.tea, MEDAL_BED, 9);
+    }
+  }
   /* брижі по настою від курсора і дотику; тап до старту дає коротку пробну струю */
   function bindScene(root, wrap) {
-    const svg = $('.dp-calc-scene', wrap);
+    const svg = $('.dp-calc-scene, .dp-calc-medal-svg', wrap);
+    const isMedal = svg.classList.contains('dp-calc-medal-svg');
     let lastRip = 0,
       tapT = 0;
     const ripple = (e, big) => {
@@ -118,14 +168,15 @@
       const now = performance.now();
       if (!big && now - lastRip < 280) return;
       lastRip = now;
-      const g = $('.dp-calc-v.is-on .dp-calc-rip', svg);
+      const g = $(isMedal ? '.dp-calc-rip' : '.dp-calc-v.is-on .dp-calc-rip', svg);
       if (!g) return;
       const m = g.getScreenCTM();
       if (!m) return;
       const pt = svg.createSVGPoint();
       pt.x = e.clientX;
       pt.y = e.clientY;
-      const x = Math.max(80, Math.min(220, pt.matrixTransform(m.inverse()).x));
+      const [lo, hi] = isMedal ? [40, 180] : [80, 220];
+      const x = Math.max(lo, Math.min(hi, pt.matrixTransform(m.inverse()).x));
       const el = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
       el.setAttribute('cx', x.toFixed(1));
       el.setAttribute('cy', g.dataset.cy);
@@ -134,6 +185,7 @@
       el.setAttribute('class', 'dp-calc-rx');
       el.addEventListener('animationend', () => el.remove());
       g.appendChild(el);
+      if (big) slosh(root);
     };
     wrap.addEventListener('pointermove', (e) => ripple(e, false));
     wrap.addEventListener('pointerdown', (e) => {
@@ -253,6 +305,19 @@
   const vIcon = (type) =>
     `<svg class="dp-calc-vico" viewBox="0 0 64 48" fill="currentColor" aria-hidden="true"
       >${VICON[type]}</svg>`;
+  /* іконки міцності: 1–3 чайні листки, вогники або краплі */
+  const SICON = {
+    leaf: '<path d="M4 20C4 9 12 3 21 3c0 10-6 18-17 17z"/><path class="dp-calc-si-v" d="M5 19 15 9"/>',
+    flame:
+      '<path d="M12 2c1.6 4.6 6.5 7 6.5 13a6.5 6.5 0 0 1-13 0c0-3.2 1.6-4.8 3.2-6.4 0 2.4.8 4 2.4 4-.8-4 0-8 .9-10.6z"/>',
+    drop: '<path d="M12 2.5C9.2 7 5.5 10.4 5.5 14.8a6.5 6.5 0 0 0 13 0C18.5 10.4 14.8 7 12 2.5z"/>',
+  };
+  const sIcons = (n, kind) =>
+    Array.from(
+      { length: n },
+      (_, i) =>
+        `<svg class="dp-calc-si" style="--k:${i}" viewBox="0 0 24 24" aria-hidden="true">${SICON[kind]}</svg>`,
+    ).join('');
   // Inline children of buttons are glued with `><` at line breaks, so no
   // whitespace text nodes change the chip height.
   const ctl = {
@@ -271,12 +336,12 @@
             >${icon ? vIcon(v.type) : ''}<span>${esc(name)}</span
             ><small class="dp-calc-num">${esc(ml || '')}</small></button>`;
       }).join(''),
-    strength: (cls = '') =>
+    strength: (cls = 'dp-calc-str', kind = 'leaf') =>
       SK.map(
         (k, i) => `
-          <button type="button" class="dp-calc-str ${cls}" data-set="strength" data-v="${k}"
-            ><i class="dp-calc-dots" aria-hidden="true">${'<b></b>'.repeat(i + 1)}</i
-            >${esc(STR[k].label)}</button>`,
+          <button type="button" class="${cls}" data-set="strength" data-v="${k}"
+            ><span class="dp-calc-sico dp-calc-sico--${kind}">${sIcons(i + 1, kind)}</span
+            ><span class="dp-calc-str-l">${esc(STR[k].label)}</span></button>`,
       ).join(''),
   };
 
@@ -329,13 +394,104 @@
       </button>`;
   }
 
+  /* ---------- римські мітки проливів з живою лінією (№5) ---------- */
+  const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+  function roman(p) {
+    const cls = cx('dp-calc-rn', p.done && 'is-done', p.cur && 'is-cur');
+    return `
+      <button type="button" class="${cls}" data-pour="${p.i}" ${pourAria(p)}
+        ><b class="dp-calc-rn-n">${ROMAN[p.i] || p.i + 1}</b
+        ><span class="dp-calc-rn-t dp-calc-num">${esc(p.label)}</span></button>`;
+  }
+  /* ---------- кроки проливів з листком (№6) ---------- */
+  function step(p) {
+    const cls = cx('dp-calc-step', p.done && 'is-done', p.cur && 'is-cur');
+    return `
+      <button type="button" class="${cls}" data-pour="${p.i}" ${pourAria(p)}
+        ><svg class="dp-calc-step-i" viewBox="0 0 24 24" aria-hidden="true">${SICON.leaf}</svg
+        ><span class="dp-calc-step-n">${p.i + 1}</span
+        ><b class="dp-calc-num">${esc(p.label)}</b></button>`;
+  }
+
+  /* ---------- східні кутики і бамбук ---------- */
+  const corners = () =>
+    '<span class="dp-calc-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+  const BAMBOO_LEAF = 'M0 0c9-5 26-7 44-3C27 3 10 5 0 0z';
+  function bamboo(cls = '') {
+    const node = (y) => `<path class="dp-calc-bb-node" d="M-5 ${y}h10"/>`;
+    const leaf = (x, y, r, s, k) =>
+      `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"
+        ><path class="dp-calc-bb-leaf" style="--k:${k}" d="${BAMBOO_LEAF}"/></g>`;
+    return `
+      <svg class="dp-calc-bamboo ${cls}" viewBox="-60 0 200 320" aria-hidden="true" focusable="false">
+        <g transform="translate(40 0) rotate(6)">
+          <path class="dp-calc-bb-stem" d="M-3.5 0h7v320h-7z"/>
+          ${[62, 138, 214, 290].map(node).join('')}
+        </g>
+        <g transform="translate(18 0) rotate(-4)">
+          <path class="dp-calc-bb-stem" d="M-2.5 40h5v280h-5z"/>
+          ${[104, 186, 268].map(node).join('')}
+        </g>
+        ${leaf(46, 62, -18, 1.2, 0)}${leaf(46, 64, 22, 1, 1)}${leaf(44, 138, -32, 1.05, 2)}
+        ${leaf(20, 104, 200, 1.1, 3)}${leaf(20, 106, 158, 0.9, 4)}${leaf(48, 214, 14, 1.1, 5)}
+        ${leaf(20, 186, 196, 1, 6)}
+      </svg>`;
+  }
+
+  /* ---------- ковзна підкладка активної опції ---------- */
+  // Containers with data-slide="fill|frame|line|bar" get one indicator that
+  // moves to the pressed button (position from offsetLeft/Top, so it also
+  // works inside horizontally scrolling strips and wrapping grids).
+  function slideInit(box) {
+    if (box._ind) return;
+    const ind = document.createElement('i');
+    ind.className = 'dp-calc-ind';
+    ind.setAttribute('aria-hidden', 'true');
+    box.prepend(ind);
+    box._ind = ind;
+    if (window.ResizeObserver) new ResizeObserver(() => slideMove(box)).observe(box);
+  }
+  function slideMove(box) {
+    const ind = box._ind,
+      on = box.querySelector('[aria-pressed="true"]');
+    if (!ind) return;
+    ind.classList.toggle('is-off', !on);
+    if (!on) return;
+    ind.style.setProperty('--ix', `${on.offsetLeft}px`);
+    ind.style.setProperty('--iy', `${on.offsetTop}px`);
+    ind.style.setProperty('--iw', `${on.offsetWidth}px`);
+    ind.style.setProperty('--ih', `${on.offsetHeight}px`);
+    if (!box._ready) {
+      box._ready = true;
+      requestAnimationFrame(() => box.classList.add('is-ready'));
+    }
+  }
+
+  /* ---------- фізичний сплеск настою ---------- */
+  function slosh(root) {
+    if (RM) return;
+    root.classList.remove('is-slosh');
+    void root.offsetWidth; // restart the keyframes
+    root.classList.add('is-slosh');
+    clearTimeout(root._sl);
+    root._sl = setTimeout(() => root.classList.remove('is-slosh'), 1500);
+  }
+
   /* ---------- підключення варіанта до рушія ---------- */
   function wire(root, E, o = {}) {
     const pref = `dpcp${++uid}`;
     let prevDone = new Set(),
       phase = 'idle',
-      pourT = 0;
+      pourT = 0,
+      prevKey = '';
     root.addEventListener('click', (e) => {
+      const page = e.target.closest('.dp-calc-page');
+      if (page && !RM) {
+        page.classList.remove('is-flip');
+        void page.offsetWidth;
+        page.classList.add('is-flip');
+        setTimeout(() => page.classList.remove('is-flip'), 700);
+      }
       const b = e.target.closest('[data-set],[data-act],[data-pour]');
       if (!b || !root.contains(b)) return;
       if (b.dataset.set) E.set(b.dataset.set, b.dataset.v);
@@ -349,7 +505,9 @@
         ph = E.tm.phase;
       root.dataset.phase = ph;
       root.style.setProperty('--f', f.toFixed(4));
+      root.style.setProperty('--prog', ((E.st.idx + f) / E.pours().length).toFixed(4));
       if (ph === 'running' && phase !== 'running' && !RM) {
+        slosh(root);
         root.classList.add('is-pouring');
         clearTimeout(pourT);
         pourT = setTimeout(() => root.classList.remove('is-pouring'), 2400);
@@ -376,6 +534,13 @@
       $$('[data-set]', root).forEach((b) =>
         b.setAttribute('aria-pressed', String(st[b.dataset.set] === b.dataset.v)),
       );
+      $$('[data-slide]', root).forEach((box) => {
+        slideInit(box);
+        slideMove(box);
+      });
+      const key = st.tea + st.vessel;
+      if (prevKey && key !== prevKey) slosh(root);
+      prevKey = key;
       root.style.setProperty('--liq', LIQ[st.tea]);
       root.dataset.tea = st.tea;
       root.dataset.vtype = VESSELS[st.vessel].type;
@@ -393,6 +558,12 @@
       $$('[data-scale]', root).forEach((el) => {
         el.innerHTML = pours.map(scale).join('');
       });
+      $$('[data-roman]', root).forEach((el) => {
+        el.innerHTML = pours.map(roman).join('');
+      });
+      $$('[data-steps]', root).forEach((el) => {
+        el.innerHTML = pours.map(step).join('');
+      });
       $$('[data-tips]', root).forEach((el) => {
         const html = E.tips()
           .map((t, i) => (o.tip || tipCard)(t, i))
@@ -404,6 +575,7 @@
         }
       });
       $$('.dp-calc-scene', root).forEach((svg) => sceneUpdate(svg, E));
+      $$('.dp-calc-medal-svg', root).forEach((svg) => medalUpdate(svg, E));
       prevDone = new Set(st.done);
       o.render && o.render(E, d);
       paint();
@@ -413,9 +585,11 @@
     render();
     return { render, paint };
   }
+  /* порада як сторінка чайної книжки: корінець, закладка-номер, кутик */
   const tipCard = ([h, d], i) => `
-    <article class="dp-calc-tip">
-      <span class="dp-calc-tip-n dp-calc-num">${String(i + 1).padStart(2, '0')}</span>
+    <article class="dp-calc-tip dp-calc-page">
+      <span class="dp-calc-spine" aria-hidden="true"></span>
+      <span class="dp-calc-mark dp-calc-num">${String(i + 1).padStart(2, '0')}</span>
       <h4>${esc(h.replace(/\.$/, ''))}</h4>
       <p>${esc(d)}</p>
     </article>`;
@@ -464,6 +638,9 @@
     esc,
     fmtNum,
     scene,
+    medal,
+    corners,
+    bamboo,
     ctl,
     wire,
     tipCard,

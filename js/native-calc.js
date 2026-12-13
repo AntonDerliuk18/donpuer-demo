@@ -14,19 +14,19 @@
       key: 'shop',
       name: 'Магазинний стандарт',
       short: 'Магазин',
-      idea: 'Біла картка в стилі карток donpuer.com, максимально непомітна інтеграція.',
+      idea: 'Біла картка з східними кутиками, жива гайвань, піали-прогрес і чайна книжка порад.',
     },
     {
       key: 'bar',
       name: 'Теплий чайний бар',
       short: 'Чайний бар',
-      idea: 'Кремовий editorial, більше повітря, крупна типографіка, плавна шкала проливів.',
+      idea: 'Кремовий бар з бамбуком: вертикальний список чаїв, вогники міцності, римські мітки проливів.',
     },
     {
       key: 'focus',
-      name: 'Фокус на заварюванні',
-      short: 'Фокус',
-      idea: 'Компактний split-screen: швидкі контроли і центральна сцена посуду з таймером.',
+      name: 'Чайний сад Light',
+      short: 'Сад',
+      idea: 'Split-screen: біла панель вибору і кавовий медальйон-таймер з живим настоєм усередині.',
     },
   ];
 
@@ -67,10 +67,11 @@
   const SRC = `
     <p class="dp-calc-src">Цифри звірені з рекомендаціями на картках чаю donpuer.com.</p>`;
 
-  /* ---------- 4. Магазинний стандарт ---------- */
+  /* ---------- 4. Магазинний стандарт + чайна книжка (світлий спадкоємець Чабані) ---------- */
   function mountShop(root, E) {
     root.innerHTML = `
 <div class="dp-calc-card dp-calc-s4">
+  ${K.corners()}
   <header class="dp-calc-s4-head">
     <p class="dp-calc-eyebrow">Калькулятор заварювання</p>
     <h2 class="dp-calc-h" data-o="title"></h2>
@@ -80,15 +81,15 @@
     <div class="dp-calc-s4-ctl">
       <section>
         <h3 class="dp-calc-k">Вид чаю</h3>
-        <div class="dp-calc-teas">${K.ctl.tea()}</div>
+        <div class="dp-calc-teas" data-slide="fill">${K.ctl.tea()}</div>
       </section>
       <section>
         <h3 class="dp-calc-k">Посуд і об’єм</h3>
-        <div class="dp-calc-vess">${K.ctl.vessel()}</div>
+        <div class="dp-calc-vess" data-slide="frame">${K.ctl.vessel()}</div>
       </section>
       <section>
         <h3 class="dp-calc-k">Міцність</h3>
-        <div class="dp-calc-seg3">${K.ctl.strength()}</div>
+        <div class="dp-calc-seg3" data-slide="card">${K.ctl.strength()}</div>
       </section>
     </div>
     <div class="dp-calc-s4-brew">
@@ -110,7 +111,7 @@
       </div>
     </div>
   </div>
-  <section class="dp-calc-s4-tips">
+  <section class="dp-calc-s4-tips dp-calc-book">
     ${TIPS_HEAD}
     <div class="dp-calc-tips" data-tips></div>
     <div class="dp-calc-dotsbox" aria-hidden="true"></div>
@@ -122,16 +123,17 @@
     K.wire(root, E, { afterTips: () => requestAnimationFrame(sync) });
   }
 
-  /* ---------- 5. Теплий чайний бар ---------- */
+  /* ---------- 5. Теплий чайний бар + бамбук (світлий спадкоємець «Вечірньої») ---------- */
   function mountBar(root, E) {
     const tab = ([set, v], label, extra = '') =>
       `<button type="button" class="dp-calc-tab" data-set="${set}" data-v="${v}"${extra}>${label}</button>`;
     const vesselTabs = K.VK.map((k) =>
       tab(['vessel', k], esc(K.VESSELS[k].label), ` data-m="${K.VESSELS[k].m}"`),
     ).join('');
-    const strengthTabs = K.SK.map((k) => tab(['strength', k], esc(K.STR[k].label))).join('');
     root.innerHTML = `
 <div class="dp-calc-card dp-calc-s5">
+  ${K.bamboo('dp-calc-s5-bb')}
+  ${K.corners()}
   <div class="dp-calc-s5-top">
     <div class="dp-calc-s5-intro">
       <p class="dp-calc-eyebrow">Чайний бар Don Puer · рецепт</p>
@@ -140,58 +142,50 @@
     </div>
     ${PARAMS('dp-calc-s5-nums')}
   </div>
-  <div class="dp-calc-s5-pick">
-    <div class="dp-calc-s5-line">
-      <span class="dp-calc-k">Чай</span>
-      <div class="dp-calc-tabs dp-calc-strip">${K.ctl.tea('dp-calc-tab')}</div>
-    </div>
-    <div class="dp-calc-s5-line">
-      <span class="dp-calc-k">Посуд</span>
-      <div class="dp-calc-tabs dp-calc-strip">${vesselTabs}</div>
-    </div>
-    <div class="dp-calc-s5-line">
-      <span class="dp-calc-k">Міцність</span>
-      <div class="dp-calc-tabs">${strengthTabs}</div>
+  <div class="dp-calc-s5-body">
+    <nav class="dp-calc-s5-teas" data-slide="bar" aria-label="Вид чаю">${K.ctl.tea('dp-calc-s5-tea')}</nav>
+    <div class="dp-calc-s5-side">
+      <div class="dp-calc-s5-line">
+        <span class="dp-calc-k">Посуд</span>
+        <div class="dp-calc-tabs dp-calc-strip" data-slide="line">${vesselTabs}</div>
+      </div>
+      <div class="dp-calc-s5-line">
+        <span class="dp-calc-k">Міцність</span>
+        <div class="dp-calc-tabs dp-calc-strip" data-slide="line">${K.ctl.strength('dp-calc-tab dp-calc-s5-str', 'flame')}</div>
+      </div>
+      <div class="dp-calc-s5-main">
+        ${STAGE()}
+        <div class="dp-calc-s5-timer">
+          <span class="dp-calc-label" data-o="label"></span>
+          <time class="dp-calc-time" data-o="time"></time>
+          ${BTNS()}
+        </div>
+      </div>
+      <div class="dp-calc-s5-pours">
+        <div class="dp-calc-rowhead">
+          <h3 data-o="listTitle"></h3>
+          <span class="dp-calc-mut dp-calc-num" data-o="count"></span>
+        </div>
+        <div class="dp-calc-rline" aria-hidden="true"><i></i></div>
+        <div class="dp-calc-roman" data-roman></div>
+      </div>
     </div>
   </div>
-  <div class="dp-calc-s5-main">
-    ${STAGE()}
-    <div class="dp-calc-s5-timer">
-      <span class="dp-calc-label" data-o="label"></span>
-      <time class="dp-calc-time" data-o="time"></time>
-      ${BTNS()}
-    </div>
-  </div>
-  <div class="dp-calc-s5-scale">
-    <div class="dp-calc-rowhead">
-      <h3 data-o="listTitle"></h3>
-      <span class="dp-calc-mut dp-calc-num" data-o="count"></span>
-    </div>
-    <div class="dp-calc-scale" data-scale></div>
-  </div>
-  <section class="dp-calc-s5-tips">
+  <section class="dp-calc-s5-tips dp-calc-book">
     ${TIPS_HEAD}
-    <ol class="dp-calc-s5-list" data-tips></ol>
+    <div class="dp-calc-s5-list" data-tips></div>
   </section>
   ${SRC}
 </div>`;
-    K.wire(root, E, {
-      tip: ([h, d], i) => `
-        <li class="dp-calc-s5-li">
-          <span class="dp-calc-tip-n dp-calc-num">${String(i + 1).padStart(2, '0')}</span>
-          <div>
-            <h4>${esc(h.replace(/\.$/, ''))}</h4>
-            <p>${esc(d)}</p>
-          </div>
-        </li>`,
-    });
+    K.wire(root, E);
   }
 
-  /* ---------- 6. Фокус на заварюванні ---------- */
+  /* ---------- 6. Чайний сад Light (світлий спадкоємець «Чайного саду») ---------- */
   function mountFocus(root, E) {
     root.innerHTML = `
 <div class="dp-calc-card dp-calc-s6">
   <aside class="dp-calc-s6-ctl">
+    ${K.corners()}
     <div class="dp-calc-s6-head">
       <h2 class="dp-calc-s6-title" data-o="title"></h2>
       <p class="dp-calc-s6-sum"
@@ -202,31 +196,32 @@
     </div>
     <div class="dp-calc-s6-row">
       <span class="dp-calc-k">Чай</span>
-      <div class="dp-calc-strip dp-calc-s6-teas">${K.ctl.tea('dp-calc-chip')}</div>
+      <div class="dp-calc-strip dp-calc-s6-teas" data-slide="fill">${K.ctl.tea('dp-calc-chip')}</div>
     </div>
     <div class="dp-calc-s6-row">
       <span class="dp-calc-k">Посуд</span>
-      <div class="dp-calc-strip">${K.ctl.vessel('dp-calc-chip', false)}</div>
+      <div class="dp-calc-strip" data-slide="fill">${K.ctl.vessel('dp-calc-chip', false)}</div>
     </div>
     <div class="dp-calc-s6-row">
       <span class="dp-calc-k">Міцність</span>
-      <div class="dp-calc-seg3">${K.ctl.strength()}</div>
+      <div class="dp-calc-seg3" data-slide="card">${K.ctl.strength()}</div>
     </div>
     <p class="dp-calc-note dp-calc-s6-note" data-o="note"></p>
   </aside>
   <section class="dp-calc-s6-main" aria-label="Таймер заварювання">
-    <div class="dp-calc-s6-stagebox">
-      ${STAGE()}
-      <div class="dp-calc-s6-timer">
+    ${K.bamboo('dp-calc-s6-bb')}
+    <div class="dp-calc-stage dp-calc-medal" title="Торкніться настою">
+      ${K.medal()}
+      <div class="dp-calc-medal-in">
         <span class="dp-calc-label" data-o="label"></span>
         <time class="dp-calc-time" data-o="time"></time>
-        <span class="dp-calc-mut dp-calc-num" data-o="count"></span>
+        <span class="dp-calc-num dp-calc-medal-c" data-o="count"></span>
       </div>
     </div>
     ${BTNS('dp-calc-s6-btns')}
-    <div class="dp-calc-cups dp-calc-s6-cups" data-cups></div>
+    <div class="dp-calc-steps" data-steps></div>
   </section>
-  <details class="dp-calc-s6-tips">
+  <details class="dp-calc-s6-tips dp-calc-book">
     <summary>
       <span>Тонкощі для новачків</span>
       <span class="dp-calc-mut" data-o="tipsMode"></span>

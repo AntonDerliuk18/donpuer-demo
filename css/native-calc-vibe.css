@@ -1,0 +1,976 @@
+/* ================= Калькулятор 4–6: жива фізика і східний характер =================
+   Доповнює css/native-calc.css. Ті самі токени, без градієнтів, свічень і фільтрів.
+   Рух: лише transform і opacity, пружина --dp-spring, reduced-motion вимикає все. */
+
+.dp-native {
+  --dp-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dp-ink-soft: rgba(127, 89, 66, 0.55);
+}
+
+/* ---------- жива вода: дві хвилі назустріч, сплеск, амплітуда при проливі ---------- */
+.dp-calc-liq {
+  opacity: 1;
+}
+.dp-calc-wave {
+  fill: var(--liq);
+  transition: fill var(--dp-t-slow) var(--dp-ease);
+}
+.dp-calc-wave--b {
+  opacity: 0.5;
+  animation: dpCalcWaveB 3.8s linear infinite;
+}
+.dp-calc-wave--f {
+  opacity: 0.9;
+  animation: dpCalcWaveF 2.6s linear infinite;
+}
+.dp-calc-surf {
+  fill: none;
+  stroke: rgba(250, 246, 242, 0.5);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  animation: dpCalcWaveF 2.6s linear infinite;
+}
+@keyframes dpCalcWaveF {
+  to {
+    transform: translateX(-60px);
+  }
+}
+@keyframes dpCalcWaveB {
+  from {
+    transform: translateX(-74px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+.dp-calc-amp {
+  transition: transform 0.7s var(--dp-spring);
+}
+.dp-calc.is-pouring .dp-calc-amp {
+  transform: scaleY(2.6);
+}
+.dp-calc.is-slosh .dp-calc-slosh {
+  animation: dpCalcSlosh 1.4s cubic-bezier(0.3, 0.6, 0.4, 1);
+}
+@keyframes dpCalcSlosh {
+  14% {
+    transform: rotate(-4deg);
+  }
+  34% {
+    transform: rotate(3deg);
+  }
+  54% {
+    transform: rotate(-1.6deg);
+  }
+  72% {
+    transform: rotate(0.8deg);
+  }
+  88% {
+    transform: rotate(-0.3deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* ---------- чаїнки: спливають у струмені, кружляють, осідають ---------- */
+.dp-calc-leaves {
+  transition: opacity var(--dp-t-slow) var(--dp-ease);
+}
+.dp-calc[data-phase='running'] .dp-calc-leaves {
+  animation: none;
+  opacity: 0.88;
+}
+.dp-calc-lfx {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.dp-calc.is-pouring .dp-calc-lfx {
+  animation: dpCalcSwirl 2.4s cubic-bezier(0.45, 0.05, 0.35, 1) var(--fd) both;
+}
+.dp-calc[data-phase='running']:not(.is-pouring) .dp-calc-lfx {
+  animation: dpCalcDrift 4.8s ease-in-out var(--fd) infinite alternate;
+}
+@keyframes dpCalcSwirl {
+  35% {
+    transform: translate(var(--fx), var(--fy)) rotate(var(--fr));
+  }
+  68% {
+    transform: translate(calc(var(--fx) * -0.6), calc(var(--fy) * 0.45))
+      rotate(calc(var(--fr) * -0.4));
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes dpCalcDrift {
+  to {
+    transform: translate(calc(var(--fx) * 0.3), calc(var(--fy) * 0.14))
+      rotate(calc(var(--fr) * 0.18));
+  }
+}
+
+/* ---------- три незалежні потоки пари і кришка на пружині ---------- */
+.dp-calc-steam path {
+  stroke-dasharray: 90;
+  stroke-dashoffset: 90;
+}
+.dp-calc:is([data-phase='running'], [data-phase='done']) .dp-calc-steam path {
+  animation: dpCalcSteamA 3.1s ease-in-out infinite;
+}
+.dp-calc:is([data-phase='running'], [data-phase='done']) .dp-calc-steam path:nth-child(2) {
+  animation: dpCalcSteamB 3.8s ease-in-out 0.7s infinite;
+}
+.dp-calc:is([data-phase='running'], [data-phase='done']) .dp-calc-steam path:nth-child(3) {
+  animation: dpCalcSteamA 4.4s ease-in-out 1.5s infinite reverse;
+}
+@keyframes dpCalcSteamA {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 90;
+    transform: translate(0, 10px);
+  }
+  35% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+    transform: translate(-6px, -20px);
+  }
+}
+@keyframes dpCalcSteamB {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 90;
+    transform: translate(0, 12px);
+  }
+  40% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+    transform: translate(7px, -24px);
+  }
+}
+.dp-calc-lid {
+  transition: transform 0.7s var(--dp-spring);
+}
+
+/* ---------- ковзна підкладка активної опції ---------- */
+[data-slide] {
+  position: relative;
+}
+[data-slide] > :not(.dp-calc-ind) {
+  position: relative;
+  z-index: 1;
+}
+.dp-calc-ind {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  width: var(--iw, 0);
+  height: var(--ih, 0);
+  border-radius: var(--ir, var(--dp-r-s));
+  transform: translate(var(--ix, 0), var(--iy, 0));
+  pointer-events: none;
+}
+.dp-calc-ind.is-off {
+  opacity: 0;
+}
+[data-slide].is-ready > .dp-calc-ind {
+  transition:
+    transform 0.5s var(--dp-spring),
+    width 0.32s var(--dp-ease),
+    height 0.32s var(--dp-ease),
+    opacity var(--dp-t) var(--dp-ease);
+}
+/* fill: темна плашка, як кнопка сайту */
+[data-slide='fill'] > .dp-calc-ind {
+  background: var(--dp-btn);
+}
+[data-slide='fill'] > [aria-pressed='true'] {
+  background: transparent;
+  border-color: transparent;
+  color: var(--dp-btn-ink);
+}
+.dp-calc-teas {
+  --ir: 999px;
+}
+/* card: біла піднята картка на кремовій доріжці */
+[data-slide='card'] > .dp-calc-ind {
+  background: var(--dp-card);
+  box-shadow:
+    var(--dp-shadow-1),
+    0 0 0 1px var(--dp-line);
+}
+[data-slide='card'] > [aria-pressed='true'] {
+  background: transparent;
+  box-shadow: none;
+}
+/* frame: тепла рамка навколо плитки */
+[data-slide='frame'] {
+  --ir: var(--dp-r-m);
+}
+[data-slide='frame'] > .dp-calc-ind {
+  border: 1.5px solid var(--dp-btn);
+  background: var(--dp-card-2);
+}
+[data-slide='frame'] > [aria-pressed='true'] {
+  border-color: transparent;
+  box-shadow: none;
+  background: transparent;
+}
+/* line: живе підкреслення, що тягнеться за табом */
+[data-slide='line'] > .dp-calc-ind {
+  height: 2px;
+  border-radius: 2px;
+  background: var(--dp-warm);
+  transform: translate(var(--ix, 0), calc(var(--iy, 0px) + var(--ih, 0px) - 8px));
+}
+[data-slide] > .dp-calc-tab::after {
+  display: none;
+}
+/* bar: панель з теплою смужкою зліва (вертикальний список №5) */
+[data-slide='bar'] > .dp-calc-ind {
+  --ir: 0 var(--dp-r-m) var(--dp-r-m) 0;
+  border-left: 3px solid var(--dp-warm);
+  background: var(--dp-card);
+  box-shadow: var(--dp-shadow-1);
+}
+
+/* ---------- міцність: 1–3 листки, вогники або краплі ---------- */
+.dp-calc-sico {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1px;
+  color: var(--dp-green);
+}
+.dp-calc-sico--flame,
+.dp-calc-sico--drop {
+  color: var(--dp-warm);
+}
+.dp-calc-si {
+  width: 16px;
+  height: 16px;
+  fill: transparent;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  transition:
+    fill var(--dp-t) var(--dp-ease) calc(var(--k) * 60ms),
+    stroke var(--dp-t) var(--dp-ease);
+}
+.dp-calc-sico--flame .dp-calc-si:nth-child(2) {
+  width: 18px;
+  height: 18px;
+}
+.dp-calc-sico--flame .dp-calc-si:nth-child(3) {
+  width: 20px;
+  height: 20px;
+}
+.dp-calc-si-v {
+  fill: none;
+  stroke-width: 1.1;
+  opacity: 0;
+  transition: opacity var(--dp-t) var(--dp-ease);
+}
+[aria-pressed='true'] .dp-calc-si {
+  fill: currentColor;
+  animation: dpCalcPop 0.55s var(--dp-spring) calc(var(--k) * 70ms) both;
+}
+[aria-pressed='true'] .dp-calc-si-v {
+  opacity: 1;
+  stroke: var(--dp-card);
+}
+@keyframes dpCalcPop {
+  0% {
+    transform: scale(0.55) rotate(-14deg);
+  }
+  60% {
+    transform: scale(1.15) rotate(4deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+.dp-calc-si {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.dp-calc-str-l {
+  white-space: nowrap;
+}
+
+/* ---------- східні кутики-засічки ---------- */
+.dp-calc-card,
+.dp-calc-s6-ctl {
+  position: relative;
+  isolation: isolate;
+}
+.dp-calc-corners {
+  position: absolute;
+  inset: 10px;
+  z-index: 0;
+  pointer-events: none;
+}
+.dp-calc-corners i {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 0 solid var(--dp-line);
+}
+.dp-calc-corners i::after {
+  content: '';
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border: 0 solid var(--dp-warm);
+  opacity: 0.6;
+}
+.dp-calc-corners i:nth-child(1) {
+  top: 0;
+  left: 0;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+.dp-calc-corners i:nth-child(1)::after {
+  top: 3px;
+  left: 3px;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+.dp-calc-corners i:nth-child(2) {
+  top: 0;
+  right: 0;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+.dp-calc-corners i:nth-child(2)::after {
+  top: 3px;
+  right: 3px;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+.dp-calc-corners i:nth-child(3) {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+.dp-calc-corners i:nth-child(3)::after {
+  bottom: 3px;
+  left: 3px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+.dp-calc-corners i:nth-child(4) {
+  right: 0;
+  bottom: 0;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+}
+.dp-calc-corners i:nth-child(4)::after {
+  right: 3px;
+  bottom: 3px;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+}
+.dp-calc-card > :not(.dp-calc-corners, .dp-calc-bamboo),
+.dp-calc-s6-ctl > :not(.dp-calc-corners) {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- бамбук: делікатний водяний знак ---------- */
+.dp-calc-bamboo {
+  position: absolute;
+  z-index: 0;
+  color: var(--dp-green);
+  opacity: 0.08;
+  pointer-events: none;
+}
+.dp-calc-bb-stem {
+  fill: currentColor;
+}
+.dp-calc-bb-node {
+  stroke: var(--dp-card-2);
+  stroke-width: 2.4;
+}
+.dp-calc-bb-leaf {
+  fill: currentColor;
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: dpCalcSway 6s ease-in-out calc(var(--k) * -0.9s) infinite alternate;
+}
+@keyframes dpCalcSway {
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+/* ---------- «Тонкощі» як сторінки чайної книжки ---------- */
+.dp-calc-book .dp-calc-tips,
+.dp-calc-book .dp-calc-s5-list {
+  perspective: 900px;
+}
+.dp-calc-page {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 18px 16px 18px 30px;
+  border: 1px solid var(--dp-line);
+  border-radius: 4px var(--dp-r-m) var(--dp-r-m) 4px;
+  background: var(--dp-card-2);
+  box-shadow: var(--dp-shadow-1);
+  cursor: pointer;
+  transform-origin: 0 50%;
+  transition:
+    transform 0.4s var(--dp-spring),
+    box-shadow var(--dp-t) var(--dp-ease),
+    border-color var(--dp-t-fast) var(--dp-ease);
+}
+.dp-calc-page:hover {
+  border-color: var(--dp-warm);
+  box-shadow: var(--dp-shadow-2);
+  transform: translateY(-4px) rotate(-0.6deg);
+}
+.dp-calc-page.is-flip {
+  animation: dpCalcFlip 0.65s var(--dp-ease);
+}
+@keyframes dpCalcFlip {
+  40% {
+    transform: rotateY(-18deg) translateY(-3px);
+  }
+  100% {
+    transform: none;
+  }
+}
+.dp-calc-spine {
+  position: absolute;
+  left: -1px;
+  top: -1px;
+  bottom: -1px;
+  width: 15px;
+  border: 1px solid var(--dp-line);
+  border-radius: 4px 0 0 4px;
+  background: var(--dp-bg);
+}
+.dp-calc-spine::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 10px;
+  bottom: 10px;
+  border-left: 1px dashed var(--dp-warm);
+  opacity: 0.6;
+}
+.dp-calc-mark {
+  position: absolute;
+  top: -1px;
+  right: 14px;
+  width: 28px;
+  padding: 7px 0 11px;
+  background: var(--dp-warm);
+  color: var(--dp-btn-ink);
+  font: var(--dp-w-bold) 11px/1 var(--dp-font);
+  text-align: center;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  transition: padding-bottom 0.4s var(--dp-spring);
+}
+.dp-calc-page:hover .dp-calc-mark {
+  padding-bottom: 15px;
+}
+.dp-calc-page::after {
+  content: '';
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 10px;
+  height: 10px;
+  border-right: 1px solid var(--dp-line);
+  border-bottom: 1px solid var(--dp-line);
+}
+.dp-calc-page h4 {
+  padding-right: 34px;
+  font: var(--dp-w-bold) 15px/1.25 var(--dp-font);
+}
+.dp-calc-page p {
+  color: var(--dp-text-2);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+/* ---------- римські мітки проливів (№5) ---------- */
+.dp-calc-rline {
+  position: relative;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--dp-line);
+}
+.dp-calc-rline i {
+  position: absolute;
+  inset: 0;
+  background: var(--dp-warm);
+  transform: scaleX(var(--prog, 0));
+  transform-origin: 0 50%;
+  transition: transform 0.4s linear;
+}
+.dp-calc-roman {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+.dp-calc-rn {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-height: var(--dp-tap);
+  padding: 10px 0 2px;
+  border: 0;
+  background: none;
+  color: var(--dp-text-2);
+  cursor: pointer;
+}
+.dp-calc-rn-n {
+  color: rgba(127, 89, 66, 0.42);
+  font: var(--dp-w-bold) 22px/1 var(--dp-font);
+  letter-spacing: 0.06em;
+  transition:
+    color var(--dp-t) var(--dp-ease),
+    transform 0.45s var(--dp-spring);
+}
+.dp-calc-rn-t {
+  font-size: 12.5px;
+}
+.dp-calc-rn:hover .dp-calc-rn-n {
+  color: var(--dp-warm);
+}
+.dp-calc-rn.is-done .dp-calc-rn-n {
+  color: var(--dp-warm);
+}
+.dp-calc-rn.is-cur .dp-calc-rn-n {
+  color: var(--dp-text);
+  transform: translateY(-2px) scale(1.12);
+}
+.dp-calc-rn.is-cur .dp-calc-rn-t {
+  color: var(--dp-text);
+  font-weight: var(--dp-w-semi);
+}
+
+/* ---------- кроки проливів з листком (№6) ---------- */
+.dp-calc-steps {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 6px;
+}
+.dp-calc-step {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 64px;
+  padding: 8px 2px 6px;
+  border: var(--dp-border);
+  border-radius: var(--dp-r-m);
+  background: var(--dp-card);
+  color: var(--dp-text-2);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition:
+    border-color var(--dp-t-fast) var(--dp-ease),
+    transform 0.4s var(--dp-spring);
+}
+.dp-calc-step:hover {
+  border-color: var(--dp-warm);
+  transform: translateY(-2px);
+}
+.dp-calc-step-i {
+  width: 20px;
+  height: 20px;
+  fill: transparent;
+  stroke: var(--dp-green);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.dp-calc-step-n {
+  font-size: 11px;
+}
+.dp-calc-step b {
+  color: var(--dp-text);
+  font-weight: var(--dp-w-semi);
+}
+.dp-calc-step.is-done .dp-calc-step-i {
+  fill: var(--dp-green);
+  animation: dpCalcPop 0.55s var(--dp-spring) both;
+}
+.dp-calc-step.is-done .dp-calc-si-v {
+  opacity: 1;
+  stroke: var(--dp-card);
+}
+.dp-calc-step.is-cur {
+  border-color: var(--dp-btn);
+  box-shadow: inset 0 0 0 1px var(--dp-btn);
+}
+.dp-calc[data-phase='running'] .dp-calc-step.is-cur .dp-calc-step-i {
+  animation: dpCalcLeafSway 1.6s ease-in-out infinite alternate;
+}
+@keyframes dpCalcLeafSway {
+  from {
+    transform: rotate(-10deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
+}
+
+/* ---------- круглий медальйон-таймер (№6) ---------- */
+.dp-calc-medal {
+  position: relative;
+  width: min(100%, 300px);
+  aspect-ratio: 1;
+  justify-self: center;
+  cursor: pointer;
+}
+.dp-calc-medal-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dp-calc-medal-bg {
+  fill: var(--dp-btn);
+}
+.dp-calc-medal .dp-calc-wave--b {
+  opacity: 0.35;
+}
+.dp-calc-medal .dp-calc-wave--f {
+  opacity: 0.55;
+}
+.dp-calc-medal-track {
+  fill: none;
+  stroke: rgba(250, 246, 242, 0.14);
+  stroke-width: 2;
+}
+.dp-calc-medal-ring {
+  fill: none;
+  stroke: var(--dp-line);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 100px;
+  stroke-dashoffset: calc((1 - var(--f, 0)) * 100px);
+  transform: rotate(-90deg);
+  transform-origin: 110px 110px;
+  transition: stroke-dashoffset 0.3s linear;
+}
+.dp-calc[data-phase='idle'] .dp-calc-medal-ring {
+  opacity: 0;
+}
+.dp-calc-medal-in {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  color: var(--dp-card-2);
+  text-align: center;
+  pointer-events: none;
+}
+.dp-calc-medal-in .dp-calc-label,
+.dp-calc-medal-c {
+  color: rgba(250, 246, 242, 0.78);
+  font-size: 13px;
+}
+.dp-calc-medal-in .dp-calc-time {
+  color: var(--dp-card-2);
+  font-size: clamp(44px, 6.5cqi, 66px);
+  line-height: 1.05;
+}
+.dp-calc-medal .dp-calc-rip ellipse {
+  stroke: rgba(250, 246, 242, 0.55);
+}
+
+/* ================= 4. Магазинний стандарт + чайна книжка ================= */
+.dp-calc-s4 {
+  padding: clamp(22px, 3.4cqi, 40px);
+}
+.dp-calc-s4-box {
+  background: var(--dp-card-2);
+}
+
+/* ================= 5. Теплий чайний бар + бамбук ================= */
+.dp-calc-s5 {
+  overflow: hidden;
+}
+.dp-calc-s5-bb {
+  top: -8px;
+  right: -12px;
+  width: clamp(150px, 22cqi, 240px);
+  height: auto;
+  aspect-ratio: 200 / 320;
+}
+.dp-calc-s5-body {
+  display: grid;
+  grid-template-columns: minmax(210px, 0.42fr) minmax(0, 1fr);
+  gap: clamp(20px, 4cqi, 56px);
+  padding: 24px 0 8px;
+  border-bottom: 1px solid var(--dp-line);
+}
+.dp-calc-s5-teas {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+}
+.dp-calc-s5-tea {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 62px;
+  padding: 8px 12px 8px 18px;
+  border: 0;
+  border-radius: 0 var(--dp-r-m) var(--dp-r-m) 0;
+  background: none;
+  color: var(--dp-text-2);
+  font: var(--dp-w-bold) clamp(18px, 2.1cqi, 23px)/1.15 var(--dp-font);
+  text-align: left;
+  transition:
+    color var(--dp-t) var(--dp-ease),
+    transform 0.4s var(--dp-spring);
+}
+.dp-calc-s5-tea .dp-calc-thumb {
+  flex: none;
+  width: 38px;
+  height: 38px;
+}
+.dp-calc-s5-tea:hover {
+  color: var(--dp-text);
+  transform: translateX(3px);
+}
+.dp-calc-s5-tea[aria-pressed='true'] {
+  color: var(--dp-text);
+}
+.dp-calc-s5-side {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+}
+.dp-calc-s5-side > *,
+.dp-calc-s5-line > * {
+  min-width: 0;
+}
+.dp-calc-s5-teas {
+  border-right: 1px solid var(--dp-line-soft);
+  padding-right: 18px;
+}
+.dp-calc-s5-str {
+  gap: 8px;
+}
+.dp-calc-s5-main {
+  padding: 18px 0 4px;
+}
+.dp-calc-s5-pours {
+  display: grid;
+  gap: 4px;
+  padding: 8px 0 18px;
+}
+.dp-calc-s5-pours .dp-calc-rowhead {
+  margin-bottom: 4px;
+}
+.dp-calc-s5-tips {
+  padding-top: 28px;
+}
+.dp-calc-s5-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* ================= 6. Чайний сад Light ================= */
+@container lab (min-width: 761px) {
+  .dp-calc-s6 {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+}
+.dp-calc-s6-ctl {
+  background: var(--dp-card);
+}
+.dp-calc-s6-main {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  justify-items: center;
+  background: var(--dp-bg);
+}
+.dp-calc-s6-main > :not(.dp-calc-bamboo) {
+  position: relative;
+  z-index: 1;
+}
+.dp-calc-s6-main .dp-calc-btns,
+.dp-calc-s6-main .dp-calc-steps {
+  width: min(100%, 440px);
+}
+.dp-calc-s6-bb {
+  right: -18px;
+  bottom: -24px;
+  width: 160px;
+  height: auto;
+  aspect-ratio: 200 / 320;
+  color: var(--dp-warm);
+  opacity: 0.07;
+}
+.dp-calc-s6-bb .dp-calc-bb-node {
+  stroke: var(--dp-bg);
+}
+.dp-calc-s6-tips {
+  background: var(--dp-card);
+}
+
+/* ================= адаптив ================= */
+@container lab (max-width: 980px) {
+  .dp-calc-s5-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container lab (max-width: 760px) {
+  .dp-calc-s6-ctl > .dp-calc-corners {
+    display: none;
+  }
+  .dp-calc-s5-list {
+    grid-template-columns: 1fr;
+  }
+  .dp-calc-seg3 .dp-calc-str {
+    flex-direction: column;
+    gap: 2px;
+    min-height: 52px;
+    font-size: 13px;
+  }
+  .dp-calc-s5-str {
+    gap: 6px;
+    font-size: 14px;
+  }
+  .dp-calc-s5-str .dp-calc-si {
+    width: 13px;
+    height: 13px;
+  }
+  .dp-calc-s5-teas {
+    border-right: 0;
+  }
+  .dp-calc-s5-body {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding-top: 16px;
+  }
+  .dp-calc-s5-teas {
+    display: flex;
+    gap: 4px;
+    margin: 0 -14px;
+    padding: 0 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .dp-calc-s5-teas::-webkit-scrollbar {
+    display: none;
+  }
+  .dp-calc-s5-tea {
+    flex: none;
+    min-height: 52px;
+    padding: 6px 10px 6px 6px;
+    font-size: 16px;
+    gap: 8px;
+  }
+  .dp-calc-s5-tea .dp-calc-thumb {
+    width: 30px;
+    height: 30px;
+  }
+  .dp-calc-s5-tea:hover {
+    transform: none;
+  }
+  .dp-calc-s5-teas > .dp-calc-ind {
+    height: 2px;
+    border: 0;
+    border-radius: 2px;
+    background: var(--dp-warm);
+    box-shadow: none;
+    transform: translate(var(--ix, 0), calc(var(--iy, 0px) + var(--ih, 0px) - 2px));
+  }
+  .dp-calc-s5-bb {
+    width: 130px;
+    opacity: 0.06;
+  }
+  .dp-calc-medal {
+    width: min(100%, 240px);
+  }
+  .dp-calc-medal-in .dp-calc-time {
+    font-size: 48px;
+  }
+  .dp-calc-s6-main {
+    gap: 10px;
+  }
+  .dp-calc-steps {
+    gap: 4px;
+  }
+  .dp-calc-step {
+    min-height: 56px;
+    padding: 6px 0 4px;
+  }
+  .dp-calc-step-n {
+    display: none;
+  }
+  .dp-calc-book .dp-calc-tips {
+    perspective: none;
+  }
+  .dp-calc-page:hover {
+    transform: none;
+  }
+}
+@container lab (max-width: 420px) {
+  .dp-calc-corners {
+    inset: 6px;
+  }
+  .dp-calc-medal {
+    width: 178px;
+  }
+  .dp-calc-seg3 .dp-calc-str {
+    min-height: 46px;
+  }
+  .dp-calc-s6-main {
+    padding-top: 10px;
+  }
+  .dp-calc-medal-in .dp-calc-time {
+    font-size: 42px;
+  }
+  .dp-calc-rn-n {
+    font-size: 18px;
+  }
+  .dp-calc-rn-t {
+    font-size: 11.5px;
+  }
+}
+
+/* ---------- reduced-motion: усе стоїть, стани видно одразу ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .dp-calc
+    :is(
+      .dp-calc-wave,
+      .dp-calc-surf,
+      .dp-calc-slosh,
+      .dp-calc-lfx,
+      .dp-calc-steam path,
+      .dp-calc-bb-leaf,
+      .dp-calc-si,
+      .dp-calc-step-i,
+      .dp-calc-page
+    ) {
+    animation: none !important;
+  }
+  .dp-calc :is(.dp-calc-ind, .dp-calc-amp, .dp-calc-lid, .dp-calc-page, .dp-calc-rline i) {
+    transition: none !important;
+  }
+}
