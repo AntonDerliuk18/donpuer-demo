@@ -808,5 +808,7 @@ CONCEPTS.push({
   },
 });
 
-window.DPCalc = { CONCEPTS, makeEngine, FX, SVG_DEFS, TEAS, VESSELS, STR, PHOTO_DATA, LOGO_SVG };
+window.DPCalc = { CONCEPTS, makeEngine, FX, SVG_DEFS, TEAS, VESSELS, STR, PHOTO_DATA, LOGO_SVG,
+  /* для нативних варіантів 4–6 (js/native-calc-kit.js): ті самі дані й геометрія, без змін у 1–3 */
+  LIQ, VDEF, VKEY_TYPE, LEAF_SHAPE, VICON, PHOTO_ALT };
 })();
