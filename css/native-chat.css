@@ -1514,3 +1514,857 @@
 .dp-chat-sheet-hint .dp-chat-btn {
   min-height: 34px;
 }
+
+/* =====================================================================
+   Преміум-пари 4/4, 5/5, 6/6: характери, діаграма заварки, профіль смаку,
+   живі фото, індикатор набору, піднос з доставкою
+   ===================================================================== */
+.dp-chat {
+  --dp-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ---------- поява повідомлень ---------- */
+.dp-chat-log > :not(.dp-chat-start, .dp-chat-pick) {
+  animation: dpChatRise 300ms var(--dp-ease) both;
+}
+@keyframes dpChatRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- ботанічний листок (як у калькуляторі №6) ---------- */
+.dp-chat-lf {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: transparent;
+  stroke: var(--dp-green);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: fill var(--dp-t) var(--dp-ease);
+}
+.dp-chat-lf-v {
+  fill: none;
+  stroke-width: 1;
+  opacity: 0.6;
+}
+.dp-chat-lf.is-on {
+  fill: var(--dp-green);
+}
+.dp-chat-lf.is-on .dp-chat-lf-v {
+  stroke: var(--dp-card);
+  opacity: 0.9;
+}
+.dp-chat-vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- індикатор набору: піала наповнюється, пара ---------- */
+.dp-chat-typing {
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 8px 10px;
+  color: var(--dp-text-2);
+  font: var(--dp-w-semi) 13px/1.2 var(--dp-font);
+}
+.dp-chat-tcup {
+  width: 34px;
+  height: 24px;
+  overflow: visible;
+}
+.dp-chat-tcup-r {
+  fill: none;
+  stroke: var(--dp-warm);
+  stroke-width: 1.4;
+}
+.dp-chat-tcup-l {
+  fill: var(--dp-warm);
+  opacity: 0.85;
+  animation:
+    dpChatCupWave 1.4s linear infinite,
+    dpChatCupFill 2.8s var(--dp-ease) infinite;
+}
+@keyframes dpChatCupWave {
+  to {
+    transform: translateX(20px);
+  }
+}
+@keyframes dpChatCupFill {
+  0% {
+    translate: 0 10px;
+  }
+  70%,
+  100% {
+    translate: 0 0;
+  }
+}
+.dp-chat-tcup-st {
+  fill: none;
+  stroke: var(--dp-line);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-dasharray: 8 8;
+  animation: dpChatSteam 1.6s linear infinite;
+}
+@keyframes dpChatSteam {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+
+/* ---------- живі фото ---------- */
+.dp-chat-card-img,
+.dp-chat-day-img,
+.dp-chat-ph {
+  overflow: hidden;
+}
+.dp-chat-card-img img,
+.dp-chat-day-img img,
+.dp-chat-pair-item img,
+.dp-chat-ph img {
+  object-fit: cover;
+  object-position: 50% 45%;
+  transition: transform 0.6s var(--dp-ease);
+}
+.dp-chat-card:hover .dp-chat-card-img img,
+.dp-chat-day:hover .dp-chat-day-img img,
+.dp-chat-pair-item:hover img,
+.dp-chat-rows li:hover .dp-chat-ph img {
+  transform: scale(1.05);
+}
+.dp-chat-card-img {
+  border-radius: var(--dp-r-m);
+}
+.dp-chat-card-img img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  height: auto;
+}
+.dp-chat-card-img::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 8px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--liq);
+  opacity: 0.85;
+}
+.dp-chat-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.dp-chat-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dp-green);
+}
+.dp-chat-card {
+  transition:
+    border-color var(--dp-t-fast) var(--dp-ease),
+    transform 0.45s var(--dp-spring);
+}
+.dp-chat-card:hover {
+  transform: translateY(-2px);
+}
+.dp-chat-card-k {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dp-warm);
+  font: var(--dp-w-semi) 11.5px/1.2 var(--dp-font);
+}
+.dp-chat-liq {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--liq);
+  border: 1px solid rgba(46, 32, 25, 0.12);
+}
+.dp-chat-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  margin-top: 6px;
+  border: 1px solid var(--dp-line);
+  border-radius: var(--dp-r-s);
+  background: var(--dp-card);
+  color: var(--dp-text);
+  font: var(--dp-w-semi) 12.5px/1 var(--dp-font);
+  transition: border-color var(--dp-t-fast) var(--dp-ease);
+}
+.dp-chat-more svg {
+  width: 15px;
+  height: 15px;
+  color: var(--dp-warm);
+}
+.dp-chat-more:hover {
+  border-color: var(--dp-warm);
+}
+.dp-chat-add {
+  transition:
+    background-color var(--dp-t-fast) var(--dp-ease),
+    border-color var(--dp-t-fast) var(--dp-ease),
+    transform 0.4s var(--dp-spring);
+}
+.dp-chat-add:active {
+  transform: scale(0.9);
+}
+
+/* ---------- діаграма заварки ---------- */
+.dp-chat-recipe-f dd {
+  white-space: nowrap;
+}
+.dp-chat-pours {
+  display: flex;
+  gap: 4px;
+  margin: -4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.dp-chat-pours li {
+  position: relative;
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 0;
+  animation: dpChatRise 300ms var(--dp-ease) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+.dp-chat-pours li + li::before {
+  content: '→';
+  position: absolute;
+  top: 7px;
+  left: -7px;
+  color: var(--dp-line);
+  font-size: 11px;
+}
+.dp-chat-pours svg {
+  width: 100%;
+  max-width: 40px;
+  height: auto;
+  overflow: visible;
+}
+.dp-chat-pc-in {
+  fill: var(--dp-card);
+}
+.dp-chat-pc-r {
+  fill: none;
+  stroke: var(--dp-warm);
+  stroke-width: 1.3;
+}
+.dp-chat-pc-l {
+  fill: var(--liq, var(--dp-warm));
+  transform-box: fill-box;
+  transform: translateY(calc(100% - var(--h) * 0.84));
+  animation: dpChatPour 0.9s var(--dp-ease) both;
+  animation-delay: calc(0.15s + var(--i) * 90ms);
+}
+@keyframes dpChatPour {
+  from {
+    transform: translateY(100%);
+  }
+}
+.dp-chat-pours b {
+  color: var(--dp-text);
+  font: var(--dp-w-bold) 12px/1 var(--dp-calc-num);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dp-chat-defs {
+  position: absolute;
+}
+.dp-chat-recipe .dp-chat-k {
+  margin-top: 2px;
+}
+.dp-chat-go {
+  gap: 8px;
+}
+.dp-chat-go em {
+  font-style: normal;
+  transition: transform 0.45s var(--dp-spring);
+}
+.dp-chat-go:hover em {
+  transform: translateX(4px);
+}
+
+/* ---------- профіль смаку й ефекту ---------- */
+.dp-chat-prof {
+  display: grid;
+  gap: 6px;
+}
+.dp-chat-prof ul {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dp-chat-prof li {
+  display: grid;
+  grid-template-columns: 92px auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--dp-text-2);
+}
+.dp-chat-prof li i {
+  display: inline-flex;
+  gap: 3px;
+}
+.dp-chat-prof .dp-chat-lf {
+  width: 15px;
+  height: 15px;
+  stroke: var(--dp-line);
+}
+.dp-chat-prof .dp-chat-lf.is-on {
+  fill: var(--dp-green);
+  stroke: var(--dp-green);
+  animation: dpChatLeafIn 0.5s var(--dp-spring) both;
+  animation-delay: calc(0.2s + var(--i) * 80ms);
+}
+.dp-chat-prof li:first-child .dp-chat-lf.is-on {
+  fill: var(--dp-btn);
+  stroke: var(--dp-btn);
+}
+@keyframes dpChatLeafIn {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-20deg);
+  }
+}
+.dp-chat-cards > .dp-chat-prof,
+.dp-chat-list > .dp-chat-prof {
+  padding: 10px 12px;
+  border: 1px solid var(--dp-line-soft);
+  border-radius: var(--dp-r-m);
+  background: var(--dp-card);
+}
+
+/* ---------- ідеальна пара ---------- */
+.dp-chat-pair-t {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dp-chat-pair-t b {
+  font: var(--dp-w-bold) 15px/1.2 var(--dp-font);
+}
+.dp-chat-pair-t span {
+  margin-left: auto;
+  color: var(--dp-text-2);
+  font-size: 12px;
+}
+.dp-chat-pair-item .dp-chat-ph {
+  display: block;
+  border-radius: var(--dp-r-m);
+  border-bottom: 3px solid var(--liq);
+}
+.dp-chat-pair-item .dp-chat-ph img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  height: auto;
+  border-radius: 0;
+}
+
+/* ---------- піднос у шапці: пружинка ---------- */
+.dp-chat-head [data-open-tray].is-bump > svg {
+  animation: dpChatBump 0.6s var(--dp-spring);
+}
+@keyframes dpChatBump {
+  30% {
+    transform: scale(1.25) rotate(-8deg);
+  }
+  60% {
+    transform: scale(0.92);
+  }
+}
+
+/* ---------- піднос: кількість, доставка, демо-оформлення ---------- */
+.dp-chat-sheet-list li {
+  grid-template-columns: 48px minmax(0, 1fr) auto auto auto;
+}
+.dp-chat-qty {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--dp-line);
+  border-radius: var(--dp-r-s);
+  background: var(--dp-card);
+}
+.dp-chat-qty button {
+  width: 30px;
+  height: 32px;
+  color: var(--dp-text);
+  font: var(--dp-w-bold) 16px/1 var(--dp-font);
+  transition: transform 0.35s var(--dp-spring);
+}
+.dp-chat-qty button:active {
+  transform: scale(0.85);
+}
+.dp-chat-qty output {
+  min-width: 18px;
+  text-align: center;
+  font: var(--dp-w-bold) 13.5px/1 var(--dp-calc-num);
+}
+.dp-chat-shipbar {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--dp-line-soft);
+  border-radius: var(--dp-r-m);
+  background: var(--dp-card-2);
+  font-size: 13px;
+  color: var(--dp-text-2);
+}
+.dp-chat-shipbar p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dp-chat-shipbar b {
+  color: var(--dp-text);
+}
+.dp-chat-shipbar > i {
+  position: relative;
+  height: 5px;
+  border-radius: 5px;
+  background: var(--dp-line-soft);
+  overflow: hidden;
+}
+.dp-chat-shipbar > i::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--p);
+  border-radius: inherit;
+  background: var(--dp-warm);
+  transition: width 0.6s var(--dp-ease);
+}
+.dp-chat-shipbar.is-free {
+  border-color: rgba(92, 144, 108, 0.45);
+  color: var(--dp-green);
+}
+.dp-chat-shipbar.is-free b {
+  color: var(--dp-green);
+}
+.dp-chat-shipbar.is-free > i::after {
+  background: var(--dp-green);
+}
+.dp-chat-sheet .dp-chat-btn--main:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.dp-chat-done {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 10px 4px;
+  text-align: center;
+  animation: dpChatRise 320ms var(--dp-ease) both;
+}
+.dp-chat-done-i {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--dp-line);
+  border-radius: 50%;
+  background: var(--dp-card-2);
+  animation: dpChatLeafIn 0.6s var(--dp-spring) both;
+}
+.dp-chat-done-i .dp-chat-seal {
+  width: 30px;
+  height: 30px;
+}
+.dp-chat-done ul {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+}
+.dp-chat-done li,
+.dp-chat-done-t {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 0;
+  border-top: 1px solid var(--dp-line-soft);
+}
+.dp-chat-done-t b {
+  font: var(--dp-w-bold) 17px/1 var(--dp-calc-num);
+}
+
+/* ---------- печатка 茶 ---------- */
+.dp-chat-seal {
+  fill: var(--dp-warm);
+}
+.dp-chat-seal rect {
+  fill: none;
+  stroke: var(--dp-warm);
+  stroke-width: 46;
+}
+
+/* ================= №4 Світла Чабань ================= */
+.dp-chat--light .dp-chat-win {
+  background: var(--dp-card);
+}
+.dp-chat-hseal {
+  order: 2;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  background: var(--dp-card-2);
+  transform: rotate(-4deg);
+}
+.dp-chat-hseal .dp-chat-seal {
+  width: 22px;
+  height: 22px;
+}
+.dp-chat-head > .dp-chat-icon {
+  order: 3;
+}
+.dp-chat-grate {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: 6px;
+  background: var(--dp-btn);
+}
+.dp-chat-grate rect {
+  fill: var(--dp-warm);
+  opacity: 0.55;
+}
+.dp-chat-day-img {
+  position: relative;
+}
+.dp-chat-steam {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 4px;
+  width: 44px;
+  transform: translateX(-50%);
+  fill: none;
+  stroke: var(--dp-card);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 10 12;
+  opacity: 0.85;
+  pointer-events: none;
+}
+.dp-chat-steam path {
+  animation: dpChatSteamUp 2.6s linear infinite;
+}
+.dp-chat-steam path:nth-child(2) {
+  animation-delay: -0.9s;
+}
+.dp-chat-steam path:nth-child(3) {
+  animation-delay: -1.7s;
+}
+@keyframes dpChatSteamUp {
+  from {
+    stroke-dashoffset: 0;
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 44;
+    opacity: 0.2;
+  }
+}
+.dp-chat--light .dp-chat-track {
+  grid-auto-columns: 58%;
+}
+
+/* ================= №5 Чайний трактат ================= */
+.dp-chat--cream .dp-chat-win {
+  background: var(--dp-card-2);
+}
+.dp-chat--cream .dp-chat-head,
+.dp-chat--cream .dp-chat-log,
+.dp-chat--cream .dp-chat-quick,
+.dp-chat--cream .dp-chat-form {
+  position: relative;
+  z-index: 1;
+}
+.dp-chat-corners {
+  position: absolute;
+  inset: 8px;
+  z-index: 2;
+  pointer-events: none;
+}
+.dp-chat-corners i {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 0 solid var(--dp-warm);
+  opacity: 0.55;
+}
+.dp-chat-corners i:nth-child(1) {
+  top: 0;
+  left: 0;
+  border-width: 1px 0 0 1px;
+}
+.dp-chat-corners i:nth-child(2) {
+  top: 0;
+  right: 0;
+  border-width: 1px 1px 0 0;
+}
+.dp-chat-corners i:nth-child(3) {
+  bottom: 0;
+  left: 0;
+  border-width: 0 0 1px 1px;
+}
+.dp-chat-corners i:nth-child(4) {
+  right: 0;
+  bottom: 0;
+  border-width: 0 1px 1px 0;
+}
+.dp-chat-bamboo {
+  position: absolute;
+  right: -24px;
+  bottom: 70px;
+  z-index: 0;
+  width: 170px;
+  height: auto;
+  color: var(--dp-green);
+  opacity: 0.06;
+  pointer-events: none;
+}
+/* мазок пензля під активною вкладкою і чипсом */
+.dp-chat--cream
+  :is(
+    .dp-chat-quick-tabs button[aria-selected='true'],
+    .dp-chat-chip,
+    .dp-chat-ask-opts button
+  )::after {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 2px;
+  height: 6px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 12' preserveAspectRatio='none'%3E%3Cpath fill='%235C906C' d='M3 7.2C40 3.4 92 4.2 132 4.8s64 1.2 84-1.4c2.6 1 2.4 3.2-.4 4-24 3.4-60 1.6-100 1.6S30 9.8 5 9.4c-2.4-.2-3.2-1.4-2-2.2z'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  opacity: 0.85;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.45s var(--dp-ease);
+  pointer-events: none;
+}
+.dp-chat--cream .dp-chat-quick-tabs button {
+  box-shadow: none !important;
+}
+.dp-chat--cream .dp-chat-quick-tabs button[aria-selected='true']::after,
+.dp-chat--cream :is(.dp-chat-chip, .dp-chat-ask-opts button):hover::after {
+  transform: none;
+}
+.dp-chat--cream :is(.dp-chat-chip, .dp-chat-ask-opts button) {
+  position: relative;
+}
+.dp-chat--cream .dp-chat-list {
+  background: var(--dp-card);
+}
+.dp-chat--cream .dp-chat-bundle-t {
+  font-family: var(--dp-font);
+  letter-spacing: 0.02em;
+}
+/* рядки трактату */
+.dp-chat-rows .dp-chat-ph {
+  display: block;
+  width: 48px;
+  height: 48px;
+  padding: 2px;
+  border: 1.5px solid var(--liq);
+  border-radius: 10px;
+}
+.dp-chat-rows .dp-chat-ph img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 7px;
+}
+.dp-chat-row-n .dp-chat-str {
+  margin-top: 3px;
+}
+.dp-chat--cream .dp-chat-rows li {
+  padding: 8px 0;
+  border-top: 1px dashed var(--dp-line);
+}
+.dp-chat--cream .dp-chat-rows li:first-child {
+  border-top: 0;
+}
+
+/* ================= №6 Чайний сад Light ================= */
+.dp-chat-filter .dp-chat-lf {
+  width: 20px;
+  height: 20px;
+  stroke: var(--dp-green);
+  transition:
+    fill var(--dp-t) var(--dp-ease),
+    transform 0.5s var(--dp-spring);
+}
+.dp-chat-filter {
+  transition:
+    border-color var(--dp-t-fast) var(--dp-ease),
+    background-color var(--dp-t) var(--dp-ease),
+    transform 0.4s var(--dp-spring);
+}
+.dp-chat-filter:active {
+  transform: scale(0.96);
+}
+.dp-chat-filter:hover .dp-chat-lf {
+  transform: rotate(-8deg);
+}
+.dp-chat-filter.is-on {
+  background: var(--dp-card-2);
+  border-color: var(--dp-green);
+}
+.dp-chat-filter.is-on .dp-chat-lf {
+  fill: var(--dp-green);
+  transform: rotate(-8deg) scale(1.1);
+}
+.dp-chat-filter.is-on .dp-chat-lf-v {
+  stroke: var(--dp-card);
+  opacity: 0.9;
+}
+.dp-chat-pick-fold {
+  transition:
+    grid-template-rows 0.55s cubic-bezier(0.34, 1.25, 0.64, 1),
+    opacity var(--dp-t) var(--dp-ease);
+}
+.dp-chat-pick-sum {
+  animation: dpChatSum 0.5s var(--dp-spring) both;
+}
+@keyframes dpChatSum {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+}
+.dp-chat-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.dp-chat-grid i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border: 1px dashed var(--dp-line-soft);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.dp-chat-grid i:nth-child(1) {
+  width: 40%;
+  height: 60%;
+}
+.dp-chat-grid i:nth-child(2) {
+  width: 80%;
+  height: 120%;
+  max-height: 96%;
+}
+.dp-chat-puck {
+  transition:
+    left 0.35s var(--dp-spring),
+    top 0.35s var(--dp-spring);
+}
+.dp-chat-pad.is-drag .dp-chat-puck {
+  transition: none;
+}
+.dp-chat-dots i {
+  transition:
+    transform 0.4s var(--dp-spring),
+    background-color var(--dp-t) var(--dp-ease);
+}
+.dp-chat-dots i.is-on {
+  transform: scale(1.6);
+}
+.dp-chat-live-card {
+  animation: dpChatRise 300ms var(--dp-ease) both;
+}
+
+/* ---------- reduced-motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .dp-chat
+    :is(
+      .dp-chat-tcup-l,
+      .dp-chat-tcup-st,
+      .dp-chat-steam path,
+      .dp-chat-pc-l,
+      .dp-chat-pours li,
+      .dp-chat-lf,
+      .dp-chat-done,
+      .dp-chat-done-i,
+      .dp-chat-pick-sum,
+      .dp-chat-live-card
+    ),
+  .dp-chat-head [data-open-tray].is-bump > svg,
+  .dp-chat-log > * {
+    animation: none !important;
+  }
+  .dp-chat
+    :is(
+      img,
+      .dp-chat-card,
+      .dp-chat-puck,
+      .dp-chat-dots i,
+      .dp-chat-pick-fold,
+      .dp-chat-shipbar > i::after
+    ) {
+    transition: none !important;
+  }
+}
+
+/* одна картка: на всю ширину, фото зліва */
+.dp-chat-track:has(> .dp-chat-card:only-child) {
+  grid-auto-columns: 100%;
+}
+.dp-chat-cards:has(.dp-chat-card:only-child) .dp-chat-cards-h span {
+  display: none;
+}
+.dp-chat-card:only-child {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  grid-auto-rows: min-content;
+  column-gap: 12px;
+}
+.dp-chat-card:only-child > .dp-chat-card-img {
+  grid-row: 1 / span 6;
+  margin: 0;
+}
+.dp-chat-card:only-child > :not(.dp-chat-card-img) {
+  grid-column: 2;
+}
+.dp-chat-card:only-child > .dp-chat-card-k {
+  margin-top: 4px;
+}

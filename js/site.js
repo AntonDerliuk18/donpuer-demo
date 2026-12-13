@@ -43,7 +43,9 @@
   const calcs = CALC.map(() => null);
   const shared = { tea: 'shu', vessel: 'g150', strength: 'classic' };
   let lastMethod = 'gongfu',
-    lastVessel = 'g150';
+    lastVessel = 'g150',
+    lastTeaSeen = '',
+    teaSwaps = 0;
 
   function mountCalc(i) {
     if (calcs[i]) return calcs[i];
@@ -83,6 +85,13 @@
     if (st.vessel !== lastVessel) {
       lastVessel = st.vessel;
       markWare();
+    }
+    // довго перебирає чаї: після 3-ї зміни сорту одна тиха підказка біля кнопки чату
+    if (st.tea !== lastTeaSeen) {
+      if (lastTeaSeen) teaSwaps++;
+      lastTeaSeen = st.tea;
+      const sec = activeChat();
+      if (teaSwaps === 3 && sec && sec.classList.contains('is-closed')) nudges.page('browse');
     }
   }
   function onTimerStart() {
@@ -340,6 +349,16 @@
       short: 'Пролив пішов. Як злити без гіркоти?',
     };
   };
+  NUDGES.browse = () => {
+    const E = calcs[calcIdx] && calcs[calcIdx].E;
+    const v = E ? VESSELS[E.st.vessel].label : '';
+    return {
+      go: `calcask:${B.ctx.kind}|${v}|${teaName()}`,
+      label: `Допоможіть обрати: ${teaName()}, ${v.toLowerCase()}`,
+      text: `Бачу, ви порівнюєте сорти. Підкажу, який чай під ваш настрій, і як заварити ${teaName().toLowerCase()} без гіркоти.`,
+      short: 'Порівнюєте сорти? Підкажу, з чого почати.',
+    };
+  };
   NUDGES.method = () =>
     B.ctx.method === 'infusion'
       ? {
@@ -411,7 +430,7 @@
     smola: 'shu',
   };
   document.addEventListener('dp:calc', (e) => {
-    const { kind, method, ware } = e.detail || {};
+    const { kind, method, ware, strength } = e.detail || {};
     const tea = KIND_TEA[kind] || 'shu';
     const inf = method === 'infusion' || kind === 'smola' || kind === 'bound';
     let vessel;
@@ -430,7 +449,7 @@
           thermos: 'f500',
         }[ware] || 'g150';
     const c = mountCalc(calcIdx);
-    c.E.apply({ tea, vessel });
+    c.E.apply(strength ? { tea, vessel, strength } : { tea, vessel });
     if (stage.dataset.view === 'mob') {
       const sec = activeChat();
       if (sec) sec.classList.add('is-closed');

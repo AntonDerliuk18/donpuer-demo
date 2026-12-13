@@ -11,6 +11,7 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const SITE = 'https://donpuer.com';
+  let cupUid = 0;
   const imgErr = "this.onerror=null;this.style.visibility='hidden'";
 
   /* лінійні іконки в стилі Phosphor (як на сайті), без ієрогліфів і емодзі */
@@ -140,6 +141,65 @@
     const dots = Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'is-on' : ''}"></i>`);
     return `<span class="dp-chat-str" aria-label="Міцність ${n} з ${max}">${dots.join('')}</span>`;
   };
+  /* колір настою сорту (як у калькуляторах 4–6) */
+  const LIQ_K = {
+    shu: '#5B2C16',
+    smola: '#3B2215',
+    shen: '#C28B3C',
+    oolong: '#B8873C',
+    red: '#9C4220',
+    green: '#C9BC72',
+    bound: '#C9BC72',
+    white: '#D9C48A',
+  };
+  const liqOf = (p) => LIQ_K[p.kind] || '';
+  /* профіль смаку й ефекту 0–5: з мапи смаку, міцності і смакових нот */
+  const PROF_K = {
+    shu: [4, 3, 2, 5],
+    smola: [5, 2, 1, 5],
+    shen: [4, 2, 2, 3],
+    oolong: [3, 4, 4, 3],
+    red: [3, 4, 5, 3],
+    green: [3, 4, 2, 1],
+    bound: [2, 5, 3, 1],
+    white: [2, 5, 4, 1],
+  };
+  const PROF_L = ['Бадьорість', 'М’якість', 'Солодкість', 'Глибина'];
+  function profileOf(p) {
+    if (!p.id) return PROF_K[p.kind] || PROF_K.shu;
+    const base = (PROF_K[p.kind] || PROF_K.shu).slice();
+    const c = COMPASS[p.id];
+    if (c) {
+      base[0] = Math.round((c[0] + 1) * 2.5);
+      base[3] = Math.round((c[1] + 1) * 2.5);
+    }
+    if (p.str) base[1] = Math.max(1, 6 - p.str);
+    if ((p.taste || []).some((t) => /солод|мед|фрукт|карамел|груш|ягід|квіт/.test(t))) base[2] = 4;
+    return base.map((v) => Math.max(1, Math.min(5, v)));
+  }
+  const LEAF_D =
+    '<path class="dp-chat-lf-s" d="M4.6 21.6 7.6 17.4"/><path class="dp-chat-lf-b" d="M7.6 17.4C4.4 11.6 7.4 4.6 20.2 2.4c1.4 8.6-3.2 15.6-12.6 15z"/><path class="dp-chat-lf-v" d="M7.8 17.2C10.6 12.6 14 8.4 18.6 4.4"/>';
+  const leaf = (cls = '') =>
+    `<svg class="dp-chat-lf ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${LEAF_D}</svg>`;
+  function profile(p, title = 'Характер') {
+    const v = profileOf(p);
+    const row = (l, i) => `<li style="--v:${v[i]};--i:${i}"
+      ><span>${l}</span><i aria-hidden="true">${Array.from({ length: 5 }, (_, k) => leaf(k < v[i] ? 'is-on' : '')).join('')}</i
+      ><b class="dp-chat-vh">${v[i]} з 5</b></li>`;
+    return `<div class="dp-chat-prof"><p class="dp-chat-k">${esc(title)}</p><ul>${PROF_L.map(row).join('')}</ul></div>`;
+  }
+  /* печатка 茶 з контурів js/native-calc-glyphs.js (без веб-шрифту) */
+  const seal = () => {
+    const d = window.DP_HANZI && window.DP_HANZI['茶'];
+    return d
+      ? `<svg class="dp-chat-seal" viewBox="-120 -120 1240 1240" aria-hidden="true" focusable="false"
+          ><rect x="-90" y="-90" width="1180" height="1180" rx="90"/><path d="${d}"/></svg>`
+      : '';
+  };
+  /* демо-поріг безкоштовної доставки: на сайті порогу немає, у демо 1500 грн за брифом */
+  const FREE_DEMO = SHOP.freeShip || 1500;
+  const qtyOf = (B, id) => (B.S.qty && B.S.qty[id]) || 1;
+  const trayTotalQ = (B) => B.trayItems().reduce((n, p) => n + p.price * qtyOf(B, p.id), 0);
   const trayBtn = (p, B, label = false) => {
     const on = B.inTray(p.id);
     const text = label
@@ -178,7 +238,7 @@
         e.st.tea = tea;
         e.st.vessel = vessel;
         e.st.method = C.VESSELS[vessel].m;
-        return e.calc();
+        return Object.assign(e.calc(), { out: e.out() });
       };
       const inf = b.method === 'infusion';
       const vInf = { thermos: 'f500', tipod: 'p500', tp757: 'p500' }[B.S.lastWare] || 'c350';
@@ -189,7 +249,8 @@
         times: x.times,
         vessel: x.v.label,
         total: inf ? `${x.times.length} настої` : x.t.total,
-        liq: C.LIQ && C.LIQ[tea],
+        rinse: x.out && x.out.rinse,
+        liq: LIQ_K[b.kind] || (C.LIQ && C.LIQ[tea]),
       });
     }
     return r;
@@ -197,12 +258,22 @@
 
   /* ---------- рендери блоків відповіді ---------- */
   function makeRender(root, o = {}) {
+    // профіль уже показано карткою товару вище: у рецепті не дублюємо
+    const hasProf = () => {
+      const last = $('.dp-chat-log', root)?.lastElementChild;
+      return !!(last && last.querySelector('.dp-chat-prof'));
+    };
     const R = {
       user: (text) => h(`<div class="dp-chat-user">${esc(text)}</div>`),
       typing: () =>
         h(`
-          <div class="dp-chat-typing" role="status" aria-label="Майстер пише"
-            ><i></i><i></i><i></i></div>`),
+          <div class="dp-chat-typing" role="status"
+            ><svg class="dp-chat-tcup" viewBox="0 0 40 28" aria-hidden="true" focusable="false"
+              ><defs><clipPath id="dpct"><path d="M5 9h30c0 9.4-6.8 15-15 15S5 18.4 5 9z"/></clipPath></defs
+              ><path class="dp-chat-tcup-st" d="M15 6c-2-2.4 2-3.6 0-6M21 6c-2-2.4 2-3.6 0-6M27 6c-2-2.4 2-3.6 0-6"/><g
+              clip-path="url(#dpct)"><path class="dp-chat-tcup-l" d="M-20 16q5-2 10 0t10 0 10 0 10 0 10 0 10 0V30H-20z"/></g
+              ><path class="dp-chat-tcup-r" d="M4.5 8.5h31c0 10-7.2 16-15.5 16S4.5 18.5 4.5 8.5z"/></svg
+            ><span>Чайний майстер підбирає…</span></div>`),
       text: (b) => h(`<p class="dp-chat-say">${sentences(b.v)}</p>`),
       tip: (b) =>
         h(`
@@ -226,27 +297,48 @@
         const r = recipeData(b, B),
           max = Math.max(...r.times);
         const vessel = r.vessel ? `<small>${esc(r.vessel.toLowerCase())}</small>` : '';
-        const leaf = r.g ? String(r.g).replace('.', ',') + ' г' : '1 кулька';
-        const bars = join(
-          r.times,
-          (t, i) =>
-            `<i style="--h:${Math.max(22, (t / max) * 100)}%;--i:${i}"><em>${r.fmt(t)}</em></i>`,
-        );
+        const leafG = r.g ? String(r.g).replace('.', ',') + ' г' : '1 кулька';
+        const cid = `dpcc${++cupUid}`;
+        const CUP = 'M3 4h34c0 11-7.6 19-17 19S3 15 3 4z';
+        const cup = (t, i) => `<li style="--h:${Math.max(28, (t / max) * 100).toFixed(0)}%;--i:${i}"
+          ><svg viewBox="0 0 40 26" aria-hidden="true" focusable="false"
+            ><path class="dp-chat-pc-in" d="${CUP}"/><g clip-path="url(#${cid})"
+              ><rect class="dp-chat-pc-l" x="0" y="0" width="40" height="26"/></g
+            ><path class="dp-chat-pc-r" d="${CUP}"/></svg
+          ><b>${r.fmt(t)}</b></li>`;
+        const badge = (l, v) => `<div><dt>${l}</dt><dd>${esc(v || '')}</dd></div>`;
         return h(`
           <div class="dp-chat-recipe" style="${r.liq ? `--liq:${r.liq}` : ''}">
             <p class="dp-chat-recipe-h"
               >${ICON.timer}<b>Рецепт ${esc(r.gen || '')}</b>${vessel}</p>
             <dl class="dp-chat-recipe-f">
-              <div><dt>Лист</dt><dd>${leaf}</dd></div>
-              <div><dt>Вода</dt><dd>${esc(r.temp || '')}</dd></div>
-              <div><dt>Разом</dt><dd>${esc(r.total || '')}</dd></div>
+              ${badge('Лист', leafG)}${badge('Вода', r.temp)}${badge('Промивка', r.rinse || '—')}
             </dl>
-            <div class="dp-chat-recipe-bars" aria-hidden="true">${bars}</div>
-            <button type="button" class="dp-chat-btn dp-chat-btn--main" data-calc="${b.kind}"
-              data-method="${b.method || ''}">${ICON.timer}Відкрити в калькуляторі</button>
+            <p class="dp-chat-k">Проливи · ${esc(r.total || '')}</p>
+            <svg width="0" height="0" class="dp-chat-defs" aria-hidden="true"
+              ><clipPath id="${cid}"><path d="${CUP}"/></clipPath></svg>
+            <ol class="dp-chat-pours" aria-label="Час проливів: ${r.times.map(r.fmt).join(', ')}"
+              >${join(r.times, cup)}</ol>
+            ${hasProf() ? '' : profile({ kind: b.kind })}
+            <button type="button" class="dp-chat-btn dp-chat-btn--main dp-chat-go" data-calc="${b.kind}"
+              data-method="${b.method || ''}">${ICON.timer}<span>Запустити в калькуляторі</span
+              ><em aria-hidden="true">→</em></button>
           </div>`);
       },
-      next: (list) => {
+      next: (list0, B) => {
+        const list = list0.slice(0, 3);
+        // без тупиків: доповнюємо до трьох контекстних кроків
+        const t = B && B.S.lastTea && B.byId(B.S.lastTea);
+        const extra = [
+          t && { l: 'Підібрати посуд під цей чай', go: 'pair:' + t.id },
+          t && { l: 'Як правильно заварювати?', go: 'recipe:' + t.kind, kind: 'recipe' },
+          { l: 'Є щось у бюджеті до 600 грн?', go: 'budget:600' },
+          { l: 'Показати м’якший варіант', go: 'light' },
+        ].filter(Boolean);
+        for (const x of extra) {
+          if (list.length >= 3) break;
+          if (!list.some((n) => n.go === x.go)) list.push(x);
+        }
         if (!list.length) return null;
         const chip = (n) => {
           const icon = n.kind === 'tray' ? ICON.tray : n.kind === 'recipe' ? ICON.timer : '';
@@ -260,18 +352,21 @@
         const t = B.byId(b.tea),
           w = B.byId(b.ware);
         const item = (p) => `<a class="dp-chat-pair-item" href="${p.href}"${blank}
-          >${img(p)}<span class="dp-chat-k">${esc(B.KIND_LABEL[p.kind])}</span
+          style="--liq:${liqOf(p) || 'var(--dp-line)'}"
+          ><span class="dp-chat-ph">${img({ ...p, src: p.srcBig || p.src })}</span
+          ><span class="dp-chat-k">${esc(B.KIND_LABEL[p.kind])}</span
           ><b>${esc(p.short)}</b><em>${fmtPrice(p.price)}</em></a>`;
         const plus = '<span class="dp-chat-pair-plus" aria-hidden="true">+</span>';
         return h(`
           <div class="dp-chat-pair">
+            <p class="dp-chat-pair-t">${leaf('is-on')}<b>Ідеальна пара</b><span>чай + посуд</span></p>
             <div class="dp-chat-pair-row">${join([t, w], item, plus)}</div>
             <p class="dp-chat-mut">${esc(b.why)}</p>
             <div class="dp-chat-foot"
               ><span>Разом <b>${fmtPrice(t.price + w.price)}</b></span
               ><button type="button" class="dp-chat-btn dp-chat-btn--main"
                 data-go="traybundle:${t.id},${w.id}" data-label="Покласти пару в піднос"
-                >${ICON.tray}У піднос</button></div>
+                >${ICON.tray}Додати пару на піднос</button></div>
           </div>`);
       },
       bundle: (b, B) => {
@@ -373,6 +468,7 @@
           </div>`);
       },
       ship: (b) => {
+        b = { ...b, free: b.free || FREE_DEMO };
         if (!b.free)
           return h(`
             <div class="dp-chat-ship">
@@ -394,15 +490,25 @@
       },
       /* картки товарів як у каталозі сайту: фото, назва, смак, ціна, «У піднос» */
       cards: (b, B) => {
-        const card = (p, i) => `
-          <article class="dp-chat-card" style="--i:${i}">
+        const card = (p, i) => {
+          const tea = p.kind !== 'ware';
+          const more = tea
+            ? `<button type="button" class="dp-chat-more" data-go="recipe:${p.kind}"
+                data-label="Як заварити ${esc(p.short)}?">${ICON.timer}Як заварити</button>`
+            : `<button type="button" class="dp-chat-more" data-go="brewin:${p.id}"
+                data-label="Що заварити в ${esc(p.short)}?">${ICON.cup}Що заварити</button>`;
+          return `
+          <article class="dp-chat-card" style="--i:${i};--liq:${liqOf(p) || 'var(--dp-line)'}">
             <button type="button" class="dp-chat-card-img" data-go="prod:${p.id}"
               data-label="Розкажіть про ${esc(p.short)}"
-              >${img(p)}<span class="dp-chat-badge">В наявності</span></button>
+              >${img({ ...p, src: p.srcBig || p.src })}<span class="dp-chat-badge">В наявності</span></button>
+            <span class="dp-chat-card-k"><i class="dp-chat-liq" aria-hidden="true"></i>${esc(B.KIND_LABEL[p.kind])}</span>
             <a class="dp-chat-card-n" href="${p.href}"${blank}>${esc(p.short)}</a>
-            <span class="dp-chat-card-t">${esc(B.KIND_LABEL[p.kind])} · ${esc(p.taste.join(', '))}</span>
+            <span class="dp-chat-card-t">${esc(p.taste.join(', '))}</span>
             <p class="dp-chat-card-f"><b>${fmtPrice(p.price)}</b>${trayBtn(p, B)}</p>
+            ${more}
           </article>`;
+        };
         const el = h(`
           <div class="dp-chat-cards">
             <div class="dp-chat-cards-h"
@@ -412,6 +518,7 @@
                 ><button type="button" class="dp-chat-arr" aria-label="Далі">${ICON.right}</button
               ></span></div>
             <div class="dp-chat-track">${join(b.ids.map(B.byId), card)}</div>
+            ${b.ids.length === 1 && B.byId(b.ids[0]).kind !== 'ware' ? profile(B.byId(b.ids[0]), 'Характер чаю') : ''}
           </div>`);
         const track = $('.dp-chat-track', el),
           [pv, nx] = $$('.dp-chat-arr', el);
@@ -435,36 +542,75 @@
       },
       /* компактний список товарів (для №5) */
       rows: (b, B) => {
-        const row = (p, i) => `<li style="--i:${i}"
-          >${img(p)}<button type="button" class="dp-chat-row-n" data-go="prod:${p.id}"
+        const row = (p, i) => `<li style="--i:${i};--liq:${liqOf(p) || 'var(--dp-line)'}"
+          ><span class="dp-chat-ph">${img(p)}</span
+          ><button type="button" class="dp-chat-row-n" data-go="prod:${p.id}"
             data-label="Розкажіть про ${esc(p.short)}"
-            >${esc(p.short)}<small
-              >${esc(B.KIND_LABEL[p.kind])} · ${esc(p.taste.slice(0, 2).join(', '))}</small
-            ></button
+            >${esc(p.short)}<small>${esc(p.taste.slice(0, 2).join(', '))}${p.effect ? ' · ' + esc(p.effect.toLowerCase()) : ''}</small
+            >${p.kind !== 'ware' && p.str ? strDots(p.str) : ''}</button
           ><b>${fmtPrice(p.price)}</b>${trayBtn(p, B)}</li>`;
+        const one = b.ids.length === 1 && B.byId(b.ids[0]);
         return h(`
           <div class="dp-chat-list">
             <p class="dp-chat-bundle-t">${esc(b.title || 'Підбірка')}</p>
             <ul class="dp-chat-rows">${join(b.ids.map(B.byId), row)}</ul>
+            ${one && one.kind !== 'ware' ? profile(one, 'Характер чаю') : ''}
           </div>`);
       },
     };
     return Object.assign(R, o);
   }
 
-  /* ---------- піднос: нижній аркуш ---------- */
+  /* ---------- піднос: нижній аркуш з кількістю, доставкою і демо-оформленням ---------- */
+  function shipBar(sum) {
+    const left = Math.max(0, FREE_DEMO - sum),
+      pct = Math.min(100, Math.round((sum / FREE_DEMO) * 100));
+    const head = left
+      ? `До безкоштовної доставки лишилось <b>${fmtPrice(left)}</b>`
+      : `${ICON.check}<b>Безкоштовна доставка активована</b>`;
+    return `<div class="dp-chat-shipbar${left ? '' : ' is-free'}" style="--p:${pct}%"
+      ><p>${head}</p><i aria-hidden="true"></i></div>`;
+  }
   function openTray(root, B) {
     let sh = $('.dp-chat-sheet', root);
-    const fill = () => {
+    if (!B.S.qty) B.S.qty = {};
+    const fill = (mode) => {
       const items = B.trayItems(),
-        hint = B.trayHint();
+        hint = B.trayHint(),
+        total = trayTotalQ(B);
+      const n = items.reduce((k, p) => k + qtyOf(B, p.id), 0);
       const count = items.length
-        ? `${items.length} ${plural(items.length, 'позиція', 'позиції', 'позицій')}`
+        ? `${n} ${plural(n, 'товар', 'товари', 'товарів')}`
         : 'Поки порожньо';
+      const body = $('.dp-chat-sheet-body', sh);
+      if (mode === 'done') {
+        const line = (p) =>
+          `<li><span>${esc(p.short)} × ${qtyOf(B, p.id)}</span><b>${fmtPrice(p.price * qtyOf(B, p.id))}</b></li>`;
+        body.innerHTML = `
+          <div class="dp-chat-sheet-h"
+            ><p><b>Підбірку зібрано</b><small>демо-оформлення</small></p
+            ><button type="button" class="dp-chat-icon" data-close-tray
+              aria-label="Закрити піднос">${ICON.close}</button></div>
+          <div class="dp-chat-done">
+            <span class="dp-chat-done-i">${seal() || ICON.check}</span>
+            <p>Дякуємо! У живому магазині тут відкриється оформлення на donpuer.com з цими товарами.</p>
+            <ul>${join(items, line)}</ul>
+            <p class="dp-chat-done-t"><span>Разом</span><b>${fmtPrice(total)}</b></p>
+            <p class="dp-chat-mut">${total >= FREE_DEMO ? 'Доставка безкоштовна.' : 'Доставка за тарифом перевізника.'} Відправка за 2–3 робочі дні.</p>
+          </div>
+          <div class="dp-chat-foot"
+            ><button type="button" class="dp-chat-btn" data-tray-back>${ICON.left}Повернутися</button
+            ><button type="button" class="dp-chat-btn dp-chat-btn--main" data-close-tray>Готово</button></div>`;
+        return;
+      }
       const row = (p, i) => `<li style="--i:${i}"
         >${img(p)}<a href="${p.href}"${blank}
-          >${esc(p.short)}<small>${esc(B.KIND_LABEL[p.kind])}</small></a
-        ><b>${fmtPrice(p.price)}</b
+          >${esc(p.short)}<small>${esc(B.KIND_LABEL[p.kind])} · ${fmtPrice(p.price)}</small></a
+        ><span class="dp-chat-qty"
+          ><button type="button" data-qty="${p.id}" data-d="-1" aria-label="Менше: ${esc(p.short)}"
+            >−</button><output>${qtyOf(B, p.id)}</output><button type="button" data-qty="${p.id}" data-d="1"
+            aria-label="Більше: ${esc(p.short)}">+</button></span
+        ><b>${fmtPrice(p.price * qtyOf(B, p.id))}</b
         ><button type="button" class="dp-chat-icon" data-rm="${p.id}"
           aria-label="Прибрати ${esc(p.short)}">${ICON.close}</button></li>`;
       const empty =
@@ -473,19 +619,19 @@
         ? `<button type="button" class="dp-chat-btn" data-hint-add="${hint.add}"
             >${ICON.plus}Додати</button>`
         : '';
-      const off = items.length ? '' : ' is-off';
-      $('.dp-chat-sheet-body', sh).innerHTML = `
+      body.innerHTML = `
         <div class="dp-chat-sheet-h"
           ><p><b>Мій чайний піднос</b><small>${count}</small></p
           ><button type="button" class="dp-chat-icon" data-close-tray
             aria-label="Закрити піднос">${ICON.close}</button></div>
+        ${items.length ? shipBar(total) : ''}
         <ul class="dp-chat-rows dp-chat-sheet-list">${join(items, row) || empty}</ul>
         <p class="dp-chat-sheet-hint"
           >${ICON.leaf}<span>${esc(typeof hint === 'string' ? hint : hint.text)}</span>${add}</p>
         <div class="dp-chat-foot"
-          ><span>Разом <b>${fmtPrice(B.trayTotal())}</b></span
-          ><a class="dp-chat-btn dp-chat-btn--main${off}" href="${items[0] ? items[0].href : SITE}"${blank}
-            >Оформити на donpuer.com</a></div>`;
+          ><span>Разом <b>${fmtPrice(total)}</b></span
+          ><button type="button" class="dp-chat-btn dp-chat-btn--main" data-checkout
+            ${items.length ? '' : 'disabled'}>Оформити підбірку</button></div>`;
     };
     if (!sh) {
       sh = h(`
@@ -499,9 +645,30 @@
           sh.classList.remove('is-open');
           return;
         }
+        const q = e.target.closest('[data-qty]');
+        if (q) {
+          const id = q.dataset.qty,
+            v = qtyOf(B, id) + Number(q.dataset.d);
+          tactile(q);
+          if (v < 1) B.toggleTray(id);
+          else {
+            B.S.qty[id] = Math.min(20, v);
+            fill();
+          }
+          return;
+        }
         const rm = e.target.closest('[data-rm]');
         if (rm) {
+          delete B.S.qty[rm.dataset.rm];
           B.toggleTray(rm.dataset.rm);
+          return;
+        }
+        if (e.target.closest('[data-checkout]')) {
+          fill('done');
+          return;
+        }
+        if (e.target.closest('[data-tray-back]')) {
+          fill();
           return;
         }
         const ad = e.target.closest('[data-hint-add]');
@@ -534,6 +701,7 @@
     );
     return `<div class="dp-chat-win" role="dialog" aria-label="AI Чайний Сомельє Don Puer">
   <header class="dp-chat-head">
+    ${o.headExtra || ''}
     <span class="dp-chat-logo" aria-hidden="true">${LOGO}</span>
     <p class="dp-chat-who"
       ><b>Чайний майстер</b><small><i class="dp-chat-online"></i>${status}</small></p>
@@ -542,6 +710,7 @@
     <button type="button" class="dp-chat-icon" data-dp-chat-close aria-label="Згорнути чат"
       >${ICON.close}</button>
   </header>
+  ${o.winExtra || ''}
   <div class="dp-chat-log" aria-live="polite">${o.start || ''}</div>
   <div class="dp-chat-quick" hidden><div class="dp-chat-quick-in">
     <div class="dp-chat-quick-tabs" role="tablist">${tabs}</div>
@@ -629,7 +798,15 @@
       }
       if (e.target.closest('[data-dp-chat-close]')) root.classList.add('is-closed');
     });
+    let trayN = B.S.tray.length;
     const syncTray = () => {
+      if (B.S.tray.length > trayN && !RM)
+        $$('.dp-chat-head [data-open-tray]', root).forEach((b) => {
+          b.classList.remove('is-bump');
+          void b.offsetWidth;
+          b.classList.add('is-bump');
+        });
+      trayN = B.S.tray.length;
       $$('[data-tray]', root).forEach((b) => {
         const on = B.inTray(b.dataset.tray);
         b.classList.toggle('is-in', on);
@@ -655,6 +832,10 @@
     img,
     trayBtn,
     strDots,
+    leaf,
+    seal,
+    profile,
+    liqOf,
     mount,
     esc,
     fmtPrice,

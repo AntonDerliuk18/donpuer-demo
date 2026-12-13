@@ -8,25 +8,33 @@
   if (!CH || !N) return;
   const { ICON, MOODS, SCENES, COMPASS, img, trayBtn, strDots, esc, fmtPrice, tactile, h, $, $$ } =
     N;
+  const STEAM = `<svg class="dp-chat-steam" viewBox="0 0 60 34" aria-hidden="true" focusable="false"
+    ><path d="M18 32c-6-7 5-11 0-18s4-10 0-14"/><path d="M30 32c-6-7 5-11 0-18s4-10 0-14"/><path
+      d="M42 32c-6-7 5-11 0-18s4-10 0-14"/></svg>`;
+  /* решітка чабані під шапкою №4 */
+  const GRATE = `<svg class="dp-chat-grate" viewBox="0 0 400 8" preserveAspectRatio="none" aria-hidden="true"
+    >${Array.from({ length: 40 }, (_, i) => `<rect x="${i * 10 + 1}" y="0" width="8" height="8" rx="1"/>`).join('')}</svg>`;
+  const CORNERS =
+    '<span class="dp-chat-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
 
   const NATIVE_CHATS = [
     {
       key: 'light',
-      name: 'Світлий консультант',
-      short: 'Консультант',
-      idea: 'Білий чат, стримана шапка #49342A, картки товарів у стилі каталогу сайту.',
+      name: 'Світла Чабань',
+      short: 'Чабань',
+      idea: 'Пара до калькулятора №4: біле вікно, шапка #49342A з решіткою чабані і печаткою 茶, живий каталог.',
     },
     {
       key: 'cream',
-      name: 'Кремовий мінімал',
-      short: 'Мінімал',
-      idea: 'Легкий кремовий віджет, зелений акцент, компактні списки і чипси-підказки.',
+      name: 'Чайний трактат',
+      short: 'Трактат',
+      idea: 'Пара до калькулятора №5: кремовий папір, кутики, бамбук, мазок пензля і товари рядками трактату.',
     },
     {
       key: 'picker',
-      name: 'Інтерактивний підбирач',
-      short: 'Підбирач',
-      idea: 'Старт із сітки сценаріїв і мапи смаку в стилі фільтрів сайту, плавний перехід у діалог.',
+      name: 'Чайний сад Light',
+      short: 'Сад',
+      idea: 'Пара до калькулятора №6: підбирач з ботанічними листками, жива мапа смаку і згортання в «Ваш вибір».',
     },
   ];
 
@@ -35,7 +43,7 @@
       p = tod.p;
     const ask = `data-go="prod:${p.id}" data-label="Розкажіть про ${esc(p.short)}"`;
     return `<article class="dp-chat-day ${cls}">
-    <button type="button" class="dp-chat-day-img" ${ask}>${img(p)}</button>
+    <button type="button" class="dp-chat-day-img" ${ask}>${STEAM}${img({ ...p, src: p.srcBig || p.src })}</button>
     <div class="dp-chat-day-b">
       <p class="dp-chat-k">Чай дня · ${esc(B.KIND_LABEL[p.kind])}</p>
       <b class="dp-chat-day-n">${esc(p.short)}</b>
@@ -66,6 +74,8 @@
   </section>`;
     N.mount(root, B, {
       start,
+      headExtra: `<span class="dp-chat-hseal">${N.seal()}</span>`,
+      winExtra: GRATE,
       beforeAsk: () => $('.dp-chat-start', root).classList.add('is-used'),
     });
   }
@@ -98,9 +108,11 @@
           data-label="Розкажіть про ${esc(tod.short)}">${esc(tod.short)}<small>${taste}</small></button
         ><b>${fmtPrice(tod.price)}</b>${trayBtn(tod, B)}</li></ul></div>
   </section>`;
+    const bb = window.DPNativeCalc && window.DPNativeCalc.bamboo;
     N.mount(root, B, {
       start,
-      status: 'онлайн',
+      winExtra: CORNERS + (bb ? bb('dp-chat-bamboo') : ''),
+      status: 'майстер на зв’язку',
       placeholder: 'Запитайте про чай чи посуд…',
       cardsAsRows: true,
     });
@@ -118,7 +130,7 @@
       .join('');
     const filter = (x) =>
       `<button type="button" class="dp-chat-filter" data-pick="${x.go}" data-label="${esc(x.l)}"
-        ><i aria-hidden="true">${ICON.check}</i>${esc(x.l)}</button>`;
+        >${N.leaf()}<span>${esc(x.l)}</span></button>`;
     const grids = SCENES.map(
       (s, i) =>
         `<div class="dp-chat-pick-grid${i ? '' : ' is-on'}" data-ppanel="${i}" role="group"
@@ -137,16 +149,17 @@
     <div class="dp-chat-pick-fold"><div class="dp-chat-pick-in">
       <p class="dp-chat-hello"
         ><b>${B.greeting()}!</b
-        ><span>Оберіть, що для вас важливо, і я одразу покажу чаї з наявності.</span></p>
+        ><span>Оберіть ефект, смак чи привід, і я одразу покажу чаї з наявності.</span></p>
       <div class="dp-chat-pick-tabs" role="tablist">${tabBtns}</div>
       ${grids}
       <div class="dp-chat-pick-grid dp-chat-map" data-ppanel="${SCENES.length}">
         <div class="dp-chat-pad" role="slider" tabindex="0" aria-valuetext=""
-          aria-label="Мапа смаку: спокій чи бадьорість, легкий чи насичений">
-          <span class="dp-chat-ax dp-chat-ax--l">Спокій</span
-          ><span class="dp-chat-ax dp-chat-ax--r">Бадьорість</span
-          ><span class="dp-chat-ax dp-chat-ax--t">Легкий</span
+          aria-label="Мапа смаку: солодкий чи пряний, м’який чи насичений">
+          <span class="dp-chat-ax dp-chat-ax--l">Солодкий</span
+          ><span class="dp-chat-ax dp-chat-ax--r">Пряний</span
+          ><span class="dp-chat-ax dp-chat-ax--t">М’який</span
           ><span class="dp-chat-ax dp-chat-ax--b">Насичений</span>
+          <span class="dp-chat-grid" aria-hidden="true"><i></i><i></i></span>
           <div class="dp-chat-dots">${dots}</div>
           <b class="dp-chat-puck"></b>
         </div>
