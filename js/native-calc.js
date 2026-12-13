@@ -17,9 +17,9 @@ const NATIVE_CALCS = [
 const STAGE = () => `<div class="dp-calc-stage" title="Торкніться посуду">${K.scene()}</div>`;
 const BTNS = (cls = '') => `<div class="dp-calc-btns ${cls}"><button type="button" class="dp-calc-go" data-act="toggle" data-o="btn"></button><button type="button" class="dp-calc-reset" data-act="reset">Скинути</button></div>`;
 const PARAMS = (cls = '') => `<dl class="dp-calc-params ${cls}">
-  <div><dt>Лист</dt><dd><span class="dp-num" data-o="grams"></span><small>г</small></dd><p data-o="gramsSub"></p></div>
-  <div><dt>Вода</dt><dd class="dp-num" data-o="temp"></dd><p data-o="tempSub"></p></div>
-  <div><dt>Промивка</dt><dd class="dp-num" data-o="rinse"></dd><p data-o="rinseSub"></p></div>
+  <div><dt>Лист</dt><dd><span class="dp-calc-num" data-o="grams"></span><small>г</small></dd><p data-o="gramsSub"></p></div>
+  <div><dt>Вода</dt><dd class="dp-calc-num" data-o="temp"></dd><p data-o="tempSub"></p></div>
+  <div><dt>Промивка</dt><dd class="dp-calc-num" data-o="rinse"></dd><p data-o="rinseSub"></p></div>
 </dl>`;
 const TIPS_HEAD = '<div class="dp-calc-rowhead"><h3>Тонкощі для новачків</h3><span class="dp-calc-mut" data-o="tipsMode"></span></div>';
 const SRC = '<p class="dp-calc-src">Цифри звірені з рекомендаціями на картках чаю donpuer.com.</p>';
@@ -45,7 +45,7 @@ function mountShop(root, E) {
         ${STAGE()}
         <div class="dp-calc-s4-timer"><span class="dp-calc-label" data-o="label"></span><time class="dp-calc-time" data-o="time"></time>${BTNS()}</div>
       </div>
-      <div class="dp-calc-s4-cups"><div class="dp-calc-rowhead"><h3 data-o="listTitle"></h3><span class="dp-calc-mut dp-num" data-o="count"></span></div><div class="dp-calc-cups" data-cups></div></div>
+      <div class="dp-calc-s4-cups"><div class="dp-calc-rowhead"><h3 data-o="listTitle"></h3><span class="dp-calc-mut dp-calc-num" data-o="count"></span></div><div class="dp-calc-cups" data-cups></div></div>
     </div>
   </div>
   <section class="dp-calc-s4-tips">${TIPS_HEAD}<div class="dp-calc-tips" data-tips></div><div class="dp-calc-dotsbox" aria-hidden="true"></div></section>
@@ -82,13 +82,13 @@ function mountBar(root, E) {
     </div>
   </div>
   <div class="dp-calc-s5-scale">
-    <div class="dp-calc-rowhead"><h3 data-o="listTitle"></h3><span class="dp-calc-mut dp-num" data-o="count"></span></div>
+    <div class="dp-calc-rowhead"><h3 data-o="listTitle"></h3><span class="dp-calc-mut dp-calc-num" data-o="count"></span></div>
     <div class="dp-calc-scale" data-scale></div>
   </div>
   <section class="dp-calc-s5-tips">${TIPS_HEAD}<ol class="dp-calc-s5-list" data-tips></ol></section>
   ${SRC}
 </div>`;
-  K.wire(root, E, { tip: ([h, d], i) => `<li class="dp-calc-s5-li"><span class="dp-calc-tip-n dp-num">${String(i + 1).padStart(2, '0')}</span><div><h4>${esc(h.replace(/\.$/, ''))}</h4><p>${esc(d)}</p></div></li>` });
+  K.wire(root, E, { tip: ([h, d], i) => `<li class="dp-calc-s5-li"><span class="dp-calc-tip-n dp-calc-num">${String(i + 1).padStart(2, '0')}</span><div><h4>${esc(h.replace(/\.$/, ''))}</h4><p>${esc(d)}</p></div></li>` });
 }
 
 /* ---------- 6. Фокус на заварюванні ---------- */
@@ -98,7 +98,7 @@ function mountFocus(root, E) {
   <aside class="dp-calc-s6-ctl">
     <div class="dp-calc-s6-head">
       <h2 class="dp-calc-s6-title" data-o="title"></h2>
-      <p class="dp-calc-s6-sum"><span><b class="dp-num" data-o="grams"></b> г</span><span class="dp-num" data-o="temp"></span><span>промивка <b class="dp-num" data-o="rinse"></b></span></p>
+      <p class="dp-calc-s6-sum"><span><b class="dp-calc-num" data-o="grams"></b> г</span><span class="dp-calc-num" data-o="temp"></span><span>промивка <b class="dp-calc-num" data-o="rinse"></b></span></p>
     </div>
     <div class="dp-calc-s6-row"><span class="dp-calc-k">Чай</span><div class="dp-calc-strip dp-calc-s6-teas">${K.ctl.tea('dp-calc-chip')}</div></div>
     <div class="dp-calc-s6-row"><span class="dp-calc-k">Посуд</span><div class="dp-calc-strip">${K.ctl.vessel('dp-calc-chip', false)}</div></div>
@@ -111,7 +111,7 @@ function mountFocus(root, E) {
       <div class="dp-calc-s6-timer">
         <span class="dp-calc-label" data-o="label"></span>
         <time class="dp-calc-time" data-o="time"></time>
-        <span class="dp-calc-mut dp-num" data-o="count"></span>
+        <span class="dp-calc-mut dp-calc-num" data-o="count"></span>
       </div>
     </div>
     ${BTNS('dp-calc-s6-btns')}

@@ -31,7 +31,7 @@
 
   /* шрифт */
   --dp-font: "Gilroy", "Manrope", system-ui, sans-serif;
-  --dp-num: "Gilroy", "Manrope", system-ui, sans-serif; /* цифри завжди з tabular-nums */
+  --dp-calc-num: "Gilroy", "Manrope", system-ui, sans-serif; /* цифри завжди з tabular-nums */
   --dp-w-text: 500;          /* як на сайті: Gilroy 400 там немає */
   --dp-w-semi: 600;
   --dp-w-bold: 700;
@@ -61,7 +61,7 @@
   -webkit-font-smoothing: antialiased;
 }
 .dp-native :is(button, input, select, textarea) { font-family: inherit; }
-.dp-native :is(time, .dp-num) { font-family: var(--dp-num); font-variant-numeric: tabular-nums; }
+.dp-native :is(time, .dp-calc-num) { font-family: var(--dp-calc-num); font-variant-numeric: tabular-nums; }
 .dp-native [hidden] { display: none !important; }
 .dp-native :focus-visible { outline: 2px solid var(--dp-focus); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {

@@ -135,7 +135,7 @@ const thumb = (k) => `<span class="dp-calc-thumb" style="background-image:url('$
 const vIcon = (type) => `<svg class="dp-calc-vico" viewBox="0 0 64 48" fill="currentColor" aria-hidden="true">${VICON[type]}</svg>`;
 const ctl = {
   tea: (cls = 'dp-calc-tea') => TK.map((k) => `<button type="button" class="${cls}" data-set="tea" data-v="${k}">${thumb(k)}<span>${esc(TEAS[k].label)}</span></button>`).join(''),
-  vessel: (cls = 'dp-calc-ves', icon = true) => VK.map((k) => { const v = VESSELS[k]; const [name, ml] = v.label.split(/ (?=\d)/); return `<button type="button" class="${cls}" data-set="vessel" data-v="${k}" data-m="${v.m}">${icon ? vIcon(v.type) : ''}<span>${esc(name)}</span><small class="dp-num">${esc(ml || '')}</small></button>`; }).join(''),
+  vessel: (cls = 'dp-calc-ves', icon = true) => VK.map((k) => { const v = VESSELS[k]; const [name, ml] = v.label.split(/ (?=\d)/); return `<button type="button" class="${cls}" data-set="vessel" data-v="${k}" data-m="${v.m}">${icon ? vIcon(v.type) : ''}<span>${esc(name)}</span><small class="dp-calc-num">${esc(ml || '')}</small></button>`; }).join(''),
   strength: (cls = '') => SK.map((k, i) => `<button type="button" class="dp-calc-str ${cls}" data-set="strength" data-v="${k}"><i class="dp-calc-dots" aria-hidden="true">${'<b></b>'.repeat(i + 1)}</i>${esc(STR[k].label)}</button>`).join(''),
 };
 
@@ -147,12 +147,12 @@ function cup(p, pref, prevDone) {
       <path class="dp-calc-piala-in" d="M6 7h44c0 14-9.5 23-22 23S6 21 6 7z"/>
       <g clip-path="url(#${id})"><g class="dp-calc-lvl"><path class="dp-calc-tea-fill" d="M-28 9q7-2.4 14 0t14 0 14 0 14 0 14 0 14 0 14 0V44H-28z"/></g></g>
       <path class="dp-calc-piala-rim" d="M5 6.5h46c0 15-10.2 24.5-23 24.5S5 21.5 5 6.5z"/><path class="dp-calc-piala-foot" d="M21 31.5h14"/></svg>
-    <span class="dp-calc-cup-n">${esc(p.name)}</span><b class="dp-num">${esc(p.label)}</b></button>`;
+    <span class="dp-calc-cup-n">${esc(p.name)}</span><b class="dp-calc-num">${esc(p.label)}</b></button>`;
 }
 /* ---------- шкала проливів: відрізки пропорційні часу ---------- */
 function scale(p) {
   return `<button type="button" class="dp-calc-seg${p.done ? ' is-done' : ''}${p.cur ? ' is-cur' : ''}" data-pour="${p.i}" style="--w:${(0.4 + p.w * 0.6).toFixed(3)}" aria-label="${esc(p.name)}, ${esc(p.label)}${p.done ? ', готово' : ''}"${p.cur ? ' aria-current="step"' : ''}>
-    <span class="dp-calc-seg-bar"><i></i></span><span class="dp-calc-seg-t"><span>${esc(p.name)}</span><b class="dp-num">${esc(p.label)}</b></span></button>`;
+    <span class="dp-calc-seg-bar"><i></i></span><span class="dp-calc-seg-t"><span>${esc(p.name)}</span><b class="dp-calc-num">${esc(p.label)}</b></span></button>`;
 }
 
 /* ---------- підключення варіанта до рушія ---------- */
@@ -208,7 +208,7 @@ function wire(root, E, o = {}) {
   render();
   return { render, paint };
 }
-const tipCard = ([h, d], i) => `<article class="dp-calc-tip"><span class="dp-calc-tip-n dp-num">${String(i + 1).padStart(2, '0')}</span><h4>${esc(h.replace(/\.$/, ''))}</h4><p>${esc(d)}</p></article>`;
+const tipCard = ([h, d], i) => `<article class="dp-calc-tip"><span class="dp-calc-tip-n dp-calc-num">${String(i + 1).padStart(2, '0')}</span><h4>${esc(h.replace(/\.$/, ''))}</h4><p>${esc(d)}</p></article>`;
 
 /* крапки під горизонтальною стрічкою карток на мобільному */
 function dots(track, box) {
