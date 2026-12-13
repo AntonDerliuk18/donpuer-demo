@@ -12,25 +12,25 @@
   const NATIVE_CALCS = [
     {
       key: 'shop',
-      name: 'Магазинний стандарт',
-      short: 'Магазин',
-      idea: 'Біла картка з східними кутиками, жива гайвань, піали-прогрес і чайна книжка порад.',
+      name: 'Світла Чабань',
+      short: 'Чабань',
+      idea: 'Біла картка з печаткою 茶, гайвань на бамбуковій чабані, піали-прогрес і картки кроків як у каталозі.',
     },
     {
       key: 'bar',
-      name: 'Теплий чайний бар',
-      short: 'Чайний бар',
-      idea: 'Кремовий бар з бамбуком: вертикальний список чаїв, вогники міцності, римські мітки проливів.',
+      name: 'Чайний трактат',
+      short: 'Трактат',
+      idea: 'Кремовий трактат з бамбуком і ієрогліфом сорту: вертикальний список чаїв, мазок пензля, римські мітки і чайна книжка.',
     },
     {
       key: 'focus',
       name: 'Чайний сад Light',
       short: 'Сад',
-      idea: 'Split-screen: біла панель вибору і кавовий медальйон-таймер з живим настоєм усередині.',
+      idea: 'Split-screen: зібрана панель вибору і кавовий медальйон з живим настоєм, ієрогліфом і стрічкою ритуалу.',
     },
   ];
 
-  const STAGE = () => `<div class="dp-calc-stage" title="Торкніться посуду">${K.scene()}</div>`;
+  const STAGE = (o) => `<div class="dp-calc-stage" title="Торкніться посуду">${K.scene(o)}</div>`;
   const BTNS = (cls = '') =>
     `<div class="dp-calc-btns ${cls}">
       <button type="button" class="dp-calc-go" data-act="toggle" data-o="btn"></button>
@@ -59,19 +59,15 @@
       <h3>Тонкощі для новачків</h3>
       <span class="dp-calc-mut" data-o="tipsMode"></span>
     </div>`;
-  const CHEVRON = `
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
-      stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-      <path d="m6 9.5 6 6 6-6"/>
-    </svg>`;
   const SRC = `
     <p class="dp-calc-src">Цифри звірені з рекомендаціями на картках чаю donpuer.com.</p>`;
 
-  /* ---------- 4. Магазинний стандарт + чайна книжка (світлий спадкоємець Чабані) ---------- */
+  /* ---------- 4. Світла Чабань: картка каталогу з печаткою (спадкоємець Чабані) ---------- */
   function mountShop(root, E) {
     root.innerHTML = `
 <div class="dp-calc-card dp-calc-s4">
   ${K.corners()}
+  ${K.seal()}
   <header class="dp-calc-s4-head">
     <p class="dp-calc-eyebrow">Калькулятор заварювання</p>
     <h2 class="dp-calc-h" data-o="title"></h2>
@@ -81,11 +77,11 @@
     <div class="dp-calc-s4-ctl">
       <section>
         <h3 class="dp-calc-k">Вид чаю</h3>
-        <div class="dp-calc-teas" data-slide="fill">${K.ctl.tea()}</div>
+        <div class="dp-calc-teas">${K.ctl.tea()}</div>
       </section>
       <section>
         <h3 class="dp-calc-k">Посуд і об’єм</h3>
-        <div class="dp-calc-vess" data-slide="frame">${K.ctl.vessel()}</div>
+        <div class="dp-calc-vess">${K.ctl.vessel()}</div>
       </section>
       <section>
         <h3 class="dp-calc-k">Міцність</h3>
@@ -95,7 +91,7 @@
     <div class="dp-calc-s4-brew">
       ${PARAMS()}
       <div class="dp-calc-s4-box">
-        ${STAGE()}
+        ${STAGE({ chaban: true })}
         <div class="dp-calc-s4-timer">
           <span class="dp-calc-label" data-o="label"></span>
           <time class="dp-calc-time" data-o="time"></time>
@@ -111,7 +107,7 @@
       </div>
     </div>
   </div>
-  <section class="dp-calc-s4-tips dp-calc-book">
+  <section class="dp-calc-s4-tips">
     ${TIPS_HEAD}
     <div class="dp-calc-tips" data-tips></div>
     <div class="dp-calc-dotsbox" aria-hidden="true"></div>
@@ -120,10 +116,10 @@
 </div>`;
     const track = root.querySelector('[data-tips]'),
       sync = K.dots(track, root.querySelector('.dp-calc-dotsbox'));
-    K.wire(root, E, { afterTips: () => requestAnimationFrame(sync) });
+    K.wire(root, E, { tip: K.tipShop, afterTips: () => requestAnimationFrame(sync) });
   }
 
-  /* ---------- 5. Теплий чайний бар + бамбук (світлий спадкоємець «Вечірньої») ---------- */
+  /* ---------- 5. Чайний трактат: бамбук, ієрогліф сорту, книжка (спадкоємець «Вечірньої») ---------- */
   function mountBar(root, E) {
     const tab = ([set, v], label, extra = '') =>
       `<button type="button" class="dp-calc-tab" data-set="${set}" data-v="${v}"${extra}>${label}</button>`;
@@ -133,10 +129,11 @@
     root.innerHTML = `
 <div class="dp-calc-card dp-calc-s5">
   ${K.bamboo('dp-calc-s5-bb')}
+  <span class="dp-calc-s5-hz" data-hz aria-hidden="true"></span>
   ${K.corners()}
   <div class="dp-calc-s5-top">
     <div class="dp-calc-s5-intro">
-      <p class="dp-calc-eyebrow">Чайний бар Don Puer · рецепт</p>
+      <p class="dp-calc-eyebrow">Чайний трактат Don Puer · рецепт</p>
       <h2 class="dp-calc-s5-title" data-o="title"></h2>
       <p class="dp-calc-note" data-o="note"></p>
     </div>
@@ -147,11 +144,11 @@
     <div class="dp-calc-s5-side">
       <div class="dp-calc-s5-line">
         <span class="dp-calc-k">Посуд</span>
-        <div class="dp-calc-tabs dp-calc-strip" data-slide="line">${vesselTabs}</div>
+        <div class="dp-calc-tabs dp-calc-strip" data-slide="brush">${vesselTabs}</div>
       </div>
       <div class="dp-calc-s5-line">
         <span class="dp-calc-k">Міцність</span>
-        <div class="dp-calc-tabs dp-calc-strip" data-slide="line">${K.ctl.strength('dp-calc-tab dp-calc-s5-str', 'flame')}</div>
+        <div class="dp-calc-tabs dp-calc-strip" data-slide="brush">${K.ctl.strength('dp-calc-tab dp-calc-s5-str', 'flame')}</div>
       </div>
       <div class="dp-calc-s5-main">
         ${STAGE()}
@@ -196,17 +193,18 @@
     </div>
     <div class="dp-calc-s6-row">
       <span class="dp-calc-k">Чай</span>
-      <div class="dp-calc-strip dp-calc-s6-teas" data-slide="fill">${K.ctl.tea('dp-calc-chip')}</div>
+      <div class="dp-calc-strip dp-calc-s6-teas">${K.ctl.tea('dp-calc-chip')}</div>
     </div>
     <div class="dp-calc-s6-row">
       <span class="dp-calc-k">Посуд</span>
-      <div class="dp-calc-strip" data-slide="fill">${K.ctl.vessel('dp-calc-chip', false)}</div>
+      <div class="dp-calc-strip dp-calc-s6-vess">${K.ctl.vessel('dp-calc-chip dp-calc-s6-ves')}</div>
     </div>
     <div class="dp-calc-s6-row">
       <span class="dp-calc-k">Міцність</span>
       <div class="dp-calc-seg3" data-slide="card">${K.ctl.strength()}</div>
     </div>
     <p class="dp-calc-note dp-calc-s6-note" data-o="note"></p>
+    ${PARAMS('dp-calc-s6-params')}
   </aside>
   <section class="dp-calc-s6-main" aria-label="Таймер заварювання">
     ${K.bamboo('dp-calc-s6-bb')}
@@ -221,16 +219,12 @@
     ${BTNS('dp-calc-s6-btns')}
     <div class="dp-calc-steps" data-steps></div>
   </section>
-  <details class="dp-calc-s6-tips dp-calc-book">
-    <summary>
-      <span>Тонкощі для новачків</span>
-      <span class="dp-calc-mut" data-o="tipsMode"></span>
-      ${CHEVRON}
-    </summary>
-    <div class="dp-calc-tips dp-calc-s6-tiplist" data-tips></div>
-  </details>
+  <section class="dp-calc-s6-tips" aria-label="Тонкощі для новачків">
+    ${TIPS_HEAD}
+    <div class="dp-calc-rites" role="tablist" aria-label="Кроки ритуалу" data-tips></div>
+  </section>
 </div>`;
-    K.wire(root, E);
+    K.wire(root, E, { tip: K.tipRite });
   }
 
   const MOUNT = { shop: mountShop, bar: mountBar, focus: mountFocus };

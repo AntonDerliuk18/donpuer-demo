@@ -30,6 +30,92 @@
       return (s - 1) / 2147483646;
     };
   }
+  /* чаїнки під кожен сорт: всередині .dp-calc-lfu, яка «розкривається» в окропі */
+  const pick = (r, list) => list[Math.floor(r() * list.length)];
+  const NLEAF = {
+    // шматочок пресованого млинця з прожилками скрученого листа
+    shu(r) {
+      const c = pick(r, ['#3B2215', '#47291A', '#33200F', '#55321D']);
+      const pts = Array.from({ length: 7 }, (_, k) => {
+        const a = (k / 7) * Math.PI * 2 + r() * 0.5,
+          R = 6.5 + r() * 4;
+        return `${(Math.cos(a) * R * 1.25).toFixed(1)} ${(Math.sin(a) * R * 0.8).toFixed(1)}`;
+      });
+      return `<g class="dp-calc-lfu dp-calc-lfu--shu">
+        <path d="M${pts.join(' L')}Z" fill="${c}"/>
+        <path d="M-6 -1.5c3-1.6 6-1.4 9-2.6M-4 2.4c3-.8 5.6-.6 8.4-1.8" stroke="#9A6436" stroke-width=".9"
+          stroke-linecap="round" fill="none" opacity=".7"/>
+      </g>`;
+    },
+    // довгий скручений лист шену з центральною жилкою
+    shen(r) {
+      const c = pick(r, ['#6E6A3A', '#7E7443', '#5F5B33', '#8A7A47']);
+      return `<g class="dp-calc-lfu dp-calc-lfu--roll">
+        <path d="M-13 0.6C-7 -5.2 6 -5.6 13 -0.4C6 4.4 -6 4.8 -13 0.6Z" fill="${c}"/>
+        <path d="M-12.4 0.5C-4 -1.4 5 -1.4 12.4 -0.4" stroke="rgba(255,248,220,.32)" stroke-width=".8" fill="none"/>
+        <path d="M-13 0.6l-3.2 1.4" stroke="${c}" stroke-width="1.2" stroke-linecap="round"/>
+      </g>`;
+    },
+    // щільна кулька улуну, що в окропі розкривається в цілий лист
+    oolong(r) {
+      const c = pick(r, ['#4C592A', '#5A6833', '#45512A']),
+        l = pick(r, ['#6F7C3C', '#7E8A47', '#687536']),
+        R = (4.2 + r() * 2).toFixed(1);
+      return `<g class="dp-calc-lfu dp-calc-lfu--ool">
+        <g class="dp-calc-lf-open">
+          <path d="M-12 1C-6 -6.4 7 -6.8 13 -0.6C6 5.2 -6 6 -12 1Z" fill="${l}"/>
+          <path d="M-11.4 0.8C-3 -1.6 5 -1.6 12.4 -0.6" stroke="rgba(255,250,225,.34)" stroke-width=".8" fill="none"/>
+        </g>
+        <g class="dp-calc-lf-ball">
+          <circle r="${R}" fill="${c}"/>
+          <path d="M-${R} 0q${R} -${R} ${R * 2} 0" stroke="rgba(255,250,225,.22)" stroke-width=".9" fill="none"/>
+        </g>
+      </g>`;
+    },
+    // тонкі скручені листки червоного з золотими кінчиками
+    red(r) {
+      const gold = r() < 0.7;
+      return `<g class="dp-calc-lfu dp-calc-lfu--twist">
+        <path d="M-12 2C-6 -3 -1 4 4 -1S10 1 12 -2" fill="none" stroke="#3C1E10" stroke-width="2.7"
+          stroke-linecap="round"/>
+        ${gold ? '<path d="M5 -0.8S10 1 12 -2" fill="none" stroke="#C9953F" stroke-width="2.3" stroke-linecap="round"/>' : ''}
+      </g>`;
+    },
+    // плаский сріблясто-зелений листок
+    green(r) {
+      const c = pick(r, ['#9FA866', '#B4B97E', '#8E9A58', '#C3C38F']);
+      return `<g class="dp-calc-lfu dp-calc-lfu--flat">
+        <path d="M-12 0.4C-5 -3.6 5 -3.6 12 -0.2C5 3 -5 3.2 -12 0.4Z" fill="${c}"/>
+        <path d="M-11 0.3C-3 -1.2 4 -1.2 11 -0.2" stroke="rgba(255,255,245,.6)" stroke-width=".7" fill="none"/>
+      </g>`;
+    },
+  };
+  /* теплі відтінки настою під кожен сорт */
+  const NLIQ = {
+    shu: '#5B2C16',
+    shen: '#C28B3C',
+    oolong: '#B8873C',
+    red: '#9C4220',
+    green: '#C9BC72',
+  };
+  /* каліграфічні ієрогліфи сорту (контури з js/native-calc-glyphs.js) */
+  const HZ_TEA = { shu: '熟', shen: '生', oolong: '乌龙', red: '红', green: '绿' };
+  const HZ = window.DP_HANZI || {};
+  const glyph = (ch, x, y, size) =>
+    HZ[ch] ? `<path transform="translate(${x} ${y}) scale(${size / 1000})" d="${HZ[ch]}"/>` : '';
+  // horizontal (for SVG medallion) or vertical (for №5) run of glyphs, 1000-unit grid
+  function hzSVG(tea, vertical = false) {
+    const chars = [...(HZ_TEA[tea] || '')];
+    const n = chars.length;
+    const vb = vertical ? `0 0 1000 ${n * 1000}` : `0 0 ${n * 1000} 1000`;
+    const paths = chars
+      .map((ch, i) => glyph(ch, vertical ? 0 : i * 1000, vertical ? i * 1000 : 0, 1000))
+      .join('');
+    return { vb, paths };
+  }
+  const seal = () =>
+    `<svg class="dp-calc-seal" viewBox="-120 -120 1240 1240" aria-hidden="true" focusable="false"
+      ><rect class="dp-calc-seal-f" x="-90" y="-90" width="1180" height="1180" rx="90"/>${glyph('茶', 0, 0, 1000)}</svg>`;
   function leaves(tea, bed, n = 15) {
     const r = rng(TK.indexOf(tea) * 97 + 11 + Math.round(bed.w));
     let out = '';
@@ -51,7 +137,7 @@
       out += `
         <g class="dp-calc-lf" style="--dl:${delay}s;--dx:${dx}px;--rz:${rz}deg">
           <g class="dp-calc-lfx" style="--fx:${fx}px;--fy:${fy}px;--fr:${fr}deg;--fd:${fd}s">
-            <g transform="${place}">${LEAF_SHAPE[tea](r)}</g>
+            <g transform="${place}">${NLEAF[tea](r)}</g>
           </g>
         </g>`;
     }
@@ -65,13 +151,13 @@
     return open ? d : `${d} V${deep} H${x0} Z`;
   }
   // cx = horizontal pivot of the slosh; the level itself is moved by .dp-calc-liq
-  function water(y, deep, cx) {
+  function water(y, deep, cx, k = 1) {
     return `
       <g class="dp-calc-slosh" style="transform-origin:${cx}px ${y}px">
         <g class="dp-calc-amp" style="transform-origin:${cx}px ${y}px">
-          <path class="dp-calc-wave dp-calc-wave--b" d="${wavePath(y - 1, deep, 2.6, 74)}"/>
-          <path class="dp-calc-wave dp-calc-wave--f" d="${wavePath(y + 1, deep, 2, 60)}"/>
-          <path class="dp-calc-surf" d="${wavePath(y + 1, deep, 2, 60, -60, 420, true)}"/>
+          <path class="dp-calc-wave dp-calc-wave--b" d="${wavePath(y - 1.5 * k, deep, 2.6 * k, 74)}"/>
+          <path class="dp-calc-wave dp-calc-wave--f" d="${wavePath(y + k, deep, 2 * k, 60)}"/>
+          <path class="dp-calc-surf" d="${wavePath(y + k, deep, 2 * k, 60, -60, 420, true)}"/>
         </g>
       </g>`;
   }
@@ -83,15 +169,40 @@
         <defs><clipPath id="${id}"><circle cx="110" cy="110" r="94"/></clipPath></defs>
         <circle class="dp-calc-medal-bg" cx="110" cy="110" r="106"/>
         <g clip-path="url(#${id})">
-          <g class="dp-calc-liq" style="--h:196px">${water(16, 230, 110)}</g>
+          <svg class="dp-calc-medal-hz" data-hz-svg x="40" y="40" width="140" height="140"></svg>
+          <g class="dp-calc-liq" style="--h:196px">
+            ${water(16, 230, 110, 1.7)}
+            <g class="dp-calc-rip" data-cy="16" data-cx="110"></g>
+          </g>
           <g class="dp-calc-leaves" data-medal-leaves></g>
-          <g class="dp-calc-rip" data-cy="16"></g>
         </g>
+        <circle class="dp-calc-medal-rim" cx="110" cy="110" r="108.6"/>
+        <circle class="dp-calc-medal-rim2" cx="110" cy="110" r="96.2"/>
         <circle class="dp-calc-medal-track" cx="110" cy="110" r="101"/>
         <circle class="dp-calc-medal-ring" cx="110" cy="110" r="101" pathLength="100"/>
       </svg>`;
   }
-  function scene() {
+  /* бамбукова решітка чабані під посудом (№4): планки, краплі, відблиск води */
+  function chaban(id) {
+    const slats = Array.from(
+      { length: 15 },
+      (_, i) => `<path d="M${43 + i * 15.3} 239.5v9"/>`,
+    ).join('');
+    const drips = [62, 96, 131, 169, 204, 238]
+      .map((x, i) => `<circle class="dp-calc-drip" cx="${x}" cy="240" r="1.5" style="--k:${i}"/>`)
+      .join('');
+    return `
+      <g class="dp-calc-chaban">
+        <defs><clipPath id="${id}-cb"><rect x="30" y="236" width="240" height="15" rx="3"/></clipPath></defs>
+        <rect class="dp-calc-cb-frame" x="30" y="236" width="240" height="15" rx="3"/>
+        <g clip-path="url(#${id}-cb)">
+          <g class="dp-calc-cb-slats">${slats}</g>
+          <rect class="dp-calc-cb-sheen" x="20" y="236" width="44" height="15"/>
+          ${drips}
+        </g>
+      </g>`;
+  }
+  function scene(o = {}) {
     const id = `dpcs${++uid}`;
     const clips = Object.entries(VDEF)
       .map(([k, d]) => `<clipPath id="${id}-${k}"><path d="${d.clip}"/></clipPath>`)
@@ -114,9 +225,9 @@
             <g clip-path="url(#${id}-${type})">
               <g class="dp-calc-liq" style="--h:${d.bottom - d.top + 4}px">
                 ${water(surf, deep, 150)}
+                <g class="dp-calc-rip" data-cy="${surf}" data-cx="150">${ripple.repeat(3)}</g>
               </g>
               <g class="dp-calc-leaves"></g>
-              <g class="dp-calc-rip" data-cy="${surf}">${ripple.repeat(3)}</g>
             </g>
             ${pre(d.front)}
             <g class="dp-calc-lid" style="--open:${d.lidOpen}">${pre(d.lid)}</g>
@@ -126,7 +237,7 @@
     return `
       <svg class="dp-calc-scene" viewBox="0 26 300 226" aria-hidden="true" focusable="false">
         <defs>${clips}</defs>
-        <ellipse class="dp-calc-floor" cx="150" cy="238" rx="112" ry="7"/>
+        ${o.chaban ? chaban(id) : '<ellipse class="dp-calc-floor" cx="150" cy="238" rx="112" ry="7"/>'}
         <g class="dp-calc-steam">
           <path d="M127 74c-9-11 8-17 0-28c-7-9 7-14 0-22"/>
           <path d="M150 68c-10-12 9-18 0-30c-8-10 8-15 0-24"/>
@@ -155,6 +266,10 @@
     if (lv && lv.dataset.key !== E.st.tea) {
       lv.dataset.key = E.st.tea;
       lv.innerHTML = leaves(E.st.tea, MEDAL_BED, 9);
+      const hz = $('[data-hz-svg]', svg),
+        g = hzSVG(E.st.tea);
+      hz.setAttribute('viewBox', g.vb);
+      hz.innerHTML = g.paths;
     }
   }
   /* брижі по настою від курсора і дотику; тап до старту дає коротку пробну струю */
@@ -307,7 +422,11 @@
       >${VICON[type]}</svg>`;
   /* іконки міцності: 1–3 чайні листки, вогники або краплі */
   const SICON = {
-    leaf: '<path d="M4 20C4 9 12 3 21 3c0 10-6 18-17 17z"/><path class="dp-calc-si-v" d="M5 19 15 9"/>',
+    // ботанічний лист: черешок, асиметрична пластина, центральна і бічні жилки
+    leaf:
+      '<path class="dp-calc-si-s" d="M4.6 21.6 7.6 17.4"/>' +
+      '<path class="dp-calc-si-b" d="M7.6 17.4C4.4 11.6 7.4 4.6 20.2 2.4c1.4 8.6-3.2 15.6-12.6 15z"/>' +
+      '<path class="dp-calc-si-v" d="M7.8 17.2C10.6 12.6 14 8.4 18.6 4.4M10.6 13.2 9.4 9.6M12.8 10.4l3.6-.4M14.6 8.4l-.6-3.2"/>',
     flame:
       '<path d="M12 2c1.6 4.6 6.5 7 6.5 13a6.5 6.5 0 0 1-13 0c0-3.2 1.6-4.8 3.2-6.4 0 2.4.8 4 2.4 4-.8-4 0-8 .9-10.6z"/>',
     drop: '<path d="M12 2.5C9.2 7 5.5 10.4 5.5 14.8a6.5 6.5 0 0 0 13 0C18.5 10.4 14.8 7 12 2.5z"/>',
@@ -447,6 +566,10 @@
     const ind = document.createElement('i');
     ind.className = 'dp-calc-ind';
     ind.setAttribute('aria-hidden', 'true');
+    // brush: the indicator carries an ink stroke that is redrawn on each move
+    if (box.dataset.slide === 'brush')
+      ind.innerHTML = `<svg viewBox="0 0 220 12" preserveAspectRatio="none" focusable="false"
+        ><path pathLength="1" d="M3 7.2C40 3.4 92 4.2 132 4.8s64 1.2 84-1.4c2.6 1 2.4 3.2-.4 4-24 3.4-60 1.6-100 1.6S30 9.8 5 9.4c-2.4-.2-3.2-1.4-2-2.2z"/></svg>`;
     box.prepend(ind);
     box._ind = ind;
     if (window.ResizeObserver) new ResizeObserver(() => slideMove(box)).observe(box);
@@ -461,6 +584,12 @@
     ind.style.setProperty('--iy', `${on.offsetTop}px`);
     ind.style.setProperty('--iw', `${on.offsetWidth}px`);
     ind.style.setProperty('--ih', `${on.offsetHeight}px`);
+    if (box.dataset.slide === 'brush' && box._on !== on && !RM) {
+      ind.classList.remove('is-stroke');
+      void ind.offsetWidth;
+      ind.classList.add('is-stroke');
+    }
+    box._on = on;
     if (!box._ready) {
       box._ready = true;
       requestAnimationFrame(() => box.classList.add('is-ready'));
@@ -470,6 +599,17 @@
   /* ---------- фізичний сплеск настою ---------- */
   function slosh(root) {
     if (RM) return;
+    // широке коло по поверхні настою від центру
+    $$('.dp-calc-v.is-on .dp-calc-rip, .dp-calc-medal-svg .dp-calc-rip', root).forEach((g) => {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+      el.setAttribute('cx', g.dataset.cx || 150);
+      el.setAttribute('cy', g.dataset.cy);
+      el.setAttribute('rx', 72);
+      el.setAttribute('ry', 4.6);
+      el.setAttribute('class', 'dp-calc-rx');
+      el.addEventListener('animationend', () => el.remove());
+      g.appendChild(el);
+    });
     root.classList.remove('is-slosh');
     void root.offsetWidth; // restart the keyframes
     root.classList.add('is-slosh');
@@ -486,16 +626,31 @@
       prevKey = '';
     root.addEventListener('click', (e) => {
       const page = e.target.closest('.dp-calc-page');
+      if (page) {
+        $$('.dp-calc-page.is-active', root).forEach(
+          (p) => p !== page && p.classList.remove('is-active'),
+        );
+        page.classList.add('is-active');
+      }
       if (page && !RM) {
         page.classList.remove('is-flip');
         void page.offsetWidth;
         page.classList.add('is-flip');
         setTimeout(() => page.classList.remove('is-flip'), 700);
       }
+      const rite = e.target.closest('[data-rite]');
+      if (rite) riteSel(rite.parentElement, Number(rite.dataset.rite));
       const b = e.target.closest('[data-set],[data-act],[data-pour]');
       if (!b || !root.contains(b)) return;
-      if (b.dataset.set) E.set(b.dataset.set, b.dataset.v);
-      else if (b.dataset.act === 'toggle') E.toggle();
+      if (b.dataset.set) {
+        if (!RM) {
+          b.classList.remove('is-press');
+          void b.offsetWidth;
+          b.classList.add('is-press');
+          setTimeout(() => b.classList.remove('is-press'), 600);
+        }
+        E.set(b.dataset.set, b.dataset.v);
+      } else if (b.dataset.act === 'toggle') E.toggle();
       else if (b.dataset.act === 'reset') E.reset();
       else if (b.dataset.pour != null) E.select(Number(b.dataset.pour));
     });
@@ -541,7 +696,13 @@
       const key = st.tea + st.vessel;
       if (prevKey && key !== prevKey) slosh(root);
       prevKey = key;
-      root.style.setProperty('--liq', LIQ[st.tea]);
+      root.style.setProperty('--liq', NLIQ[st.tea] || LIQ[st.tea]);
+      $$('[data-hz]', root).forEach((el) => {
+        if (el.dataset.key === st.tea) return;
+        el.dataset.key = st.tea;
+        const g = hzSVG(st.tea, true);
+        el.innerHTML = `<svg viewBox="${g.vb}" aria-hidden="true" focusable="false">${g.paths}</svg>`;
+      });
       root.dataset.tea = st.tea;
       root.dataset.vtype = VESSELS[st.vessel].type;
       $$('[data-o]', root).forEach((el) => {
@@ -571,6 +732,7 @@
         if (el._html !== html) {
           el._html = html;
           el.innerHTML = html;
+          if (el.querySelector('[data-rite]')) riteSel(el, el._rite || 0);
           o.afterTips && o.afterTips(el);
         }
       });
@@ -585,7 +747,43 @@
     render();
     return { render, paint };
   }
-  /* порада як сторінка чайної книжки: корінець, закладка-номер, кутик */
+  /* №6: вибір кроку ритуалу; індекс живе на контейнері і переживає перерендер */
+  function riteSel(box, i) {
+    if (!box) return;
+    box._rite = i;
+    $$('[data-rite]', box).forEach((t) => {
+      const on = Number(t.dataset.rite) === i;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+    });
+    $$('[data-rite-p]', box).forEach((p) => {
+      p.hidden = Number(p.dataset.riteP) !== i;
+    });
+  }
+  /* №4: картки каталогу з лінійними іконками кроків */
+  const TIP_ICON = [
+    '<path d="M5 10h12v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M17 12h2a2 2 0 0 1 0 4h-2"/><path d="M8.5 3.5c0 1.6 1.6 1.6 1.6 3.4M12.5 3.5c0 1.6 1.6 1.6 1.6 3.4"/>',
+    '<path d="M12 3c-2.4 3.4-5 6.2-5 9a5 5 0 0 0 10 0c0-2.8-2.6-5.6-5-9z"/><path d="M3.5 20.5c2-1.2 4-1.2 6 0s4 1.2 6 0 4-1.2 5 0"/>',
+    '<path d="M5.5 4.5h13l-2.4 4.5H7.9z"/><path d="M12 9v5"/><path d="M12 16.8c-1 1.3-1.7 2.1-1.7 2.9a1.7 1.7 0 0 0 3.4 0c0-.8-.7-1.6-1.7-2.9z"/>',
+    '<path d="M3.5 6h9.5v6.5a4 4 0 0 1-4 4h-1.5a4 4 0 0 1-4-4z"/><path d="M13 8.5l3.4-2.2"/><path d="M14.5 15h6l-.7 3.6a1.6 1.6 0 0 1-1.6 1.3h-1.4a1.6 1.6 0 0 1-1.6-1.3z"/>',
+    '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  ];
+  const tipShop = ([h, d], i) => `
+    <article class="dp-calc-tip dp-calc-tcard">
+      <span class="dp-calc-tcard-i"
+        ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${TIP_ICON[i % 5]}</svg></span>
+      <span class="dp-calc-tcard-n">Крок ${i + 1}</span>
+      <h4>${esc(h.replace(/\.$/, ''))}</h4>
+      <p>${esc(d)}</p>
+    </article>`;
+  /* №6: стрічка кроків ритуалу 01–05, текст обраного кроку під нею */
+  const tipRite = ([h, d], i) => `
+    <button type="button" class="dp-calc-rite" role="tab" data-rite="${i}" aria-selected="${!i}"
+      ><b class="dp-calc-num">${String(i + 1).padStart(2, '0')}</b
+      ><span>${esc(h.replace(/\.$/, ''))}</span></button
+    ><div class="dp-calc-rite-p" role="tabpanel" data-rite-p="${i}"${i ? ' hidden' : ''}
+      ><h4>${esc(h.replace(/\.$/, ''))}</h4><p>${esc(d)}</p></div>`;
+  /* №5: порада як сторінка чайної книжки: корінець, закладка-номер, кутик */
   const tipCard = ([h, d], i) => `
     <article class="dp-calc-tip dp-calc-page">
       <span class="dp-calc-spine" aria-hidden="true"></span>
@@ -644,6 +842,9 @@
     ctl,
     wire,
     tipCard,
+    tipShop,
+    tipRite,
+    seal,
     dots,
     RM,
   };
