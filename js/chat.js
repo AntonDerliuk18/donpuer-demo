@@ -1564,5 +1564,7 @@ function makeNudges({ getRoot, onChange = () => {} }) {
   return api;
 }
 
-window.DPChat = { CONCEPTS, makeBrain, makeNudges, NUDGES, NUDGE_CFG, PRODUCTS, byId, fmtPrice, LOGO, ICON, SHOP, toast, tactile, h, esc };
+window.DPChat = { CONCEPTS, makeBrain, makeNudges, NUDGES, NUDGE_CFG, PRODUCTS, byId, fmtPrice, LOGO, ICON, SHOP, toast, tactile, h, esc,
+  /* для нативних варіантів 4–6 (js/native-chat-kit.js): спільний діалог і мапа смаку, без змін у 1–3 */
+  makeChat, COMPASS };
 })();
