@@ -3,13 +3,16 @@
    Токени діють лише всередині .dp-native, тому старі варіанти 1–3 і шапка демки їх не бачать.
    Для Nuxt: цей блок переноситься в глобальний :root сайту майже без змін. */
 
-/* Gilroy: магазин уже має шрифт на сайті. Тут лише local(), щоб не тягнути чужі файли.
-   Якщо Gilroy встановлено в системі (або Nuxt підключить свої woff2), він підхопиться;
-   на демо-стенді без нього працює тимчасовий fallback Manrope (вже підключений у index.html). */
-@font-face { font-family: "Gilroy"; font-weight: 400; font-style: normal; font-display: swap; src: local("Gilroy-Regular"), local("Gilroy Regular"); }
+/* Gilroy (перевірено на donpuer.com 13.12.2026): сайт підключає 4 subset-файли woff2 з /fonts/gilroy/
+   (Medium 500, Semibold 600, Bold 700, Extrabold 800; 400 немає, основний текст сайту йде вагою 500).
+   Заголовка Access-Control-Allow-Origin у файлів немає, тому з donpuer-demo.pages.dev вони не завантажаться,
+   а копіювати комерційний шрифт у публічний репозиторій демо ми не стали.
+   Тому тут local(): якщо Gilroy встановлено в системі, він підхопиться; інакше тимчасовий fallback Manrope.
+   У Nuxt цей блок @font-face не потрібен: сайт уже має свої @font-face для Gilroy. */
 @font-face { font-family: "Gilroy"; font-weight: 500; font-style: normal; font-display: swap; src: local("Gilroy-Medium"), local("Gilroy Medium"); }
-@font-face { font-family: "Gilroy"; font-weight: 600; font-style: normal; font-display: swap; src: local("Gilroy-SemiBold"), local("Gilroy SemiBold"); }
+@font-face { font-family: "Gilroy"; font-weight: 600; font-style: normal; font-display: swap; src: local("Gilroy-Semibold"), local("Gilroy-SemiBold"), local("Gilroy SemiBold"); }
 @font-face { font-family: "Gilroy"; font-weight: 700; font-style: normal; font-display: swap; src: local("Gilroy-Bold"), local("Gilroy Bold"); }
+@font-face { font-family: "Gilroy"; font-weight: 800; font-style: normal; font-display: swap; src: local("Gilroy-Extrabold"), local("Gilroy-ExtraBold"), local("Gilroy ExtraBold"); }
 
 .dp-native {
   /* колір */
@@ -29,6 +32,10 @@
   /* шрифт */
   --dp-font: "Gilroy", "Manrope", system-ui, sans-serif;
   --dp-num: "Gilroy", "Manrope", system-ui, sans-serif; /* цифри завжди з tabular-nums */
+  --dp-w-text: 500;          /* як на сайті: Gilroy 400 там немає */
+  --dp-w-semi: 600;
+  --dp-w-bold: 700;
+  --dp-w-black: 800;
 
   /* світло: м’який денний розсіяний, без темних тіней */
   --dp-shadow-1: 0 1px 2px rgba(46, 32, 25, .06);
@@ -36,9 +43,9 @@
   --dp-border: 1px solid var(--dp-line);
 
   /* форма */
-  --dp-r-s: 8px;
+  --dp-r-s: 6px;             /* кнопки сайту ~5,7px */
   --dp-r-m: 12px;
-  --dp-r-l: 16px;
+  --dp-r-l: 17px;            /* .catalog-card сайту ~17px */
   --dp-tap: 44px;            /* мінімальна зона дотику */
 
   /* рух */
@@ -49,6 +56,7 @@
   --dp-t-slow: 350ms;
 
   font-family: var(--dp-font);
+  font-weight: var(--dp-w-text);
   color: var(--dp-text);
   -webkit-font-smoothing: antialiased;
 }
