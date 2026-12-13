@@ -2,67 +2,152 @@
    Спільний мозок B і діалог makeChat з js/chat.js, світлі блоки з js/native-chat-kit.js.
    Тут лише стартові екрани й відмінності варіантів. Класи dp-chat-, кольори з native-tokens.css. */
 (() => {
-'use strict';
-const CH = window.DPChat, N = window.DPNativeChat;
-if (!CH || !N) return;
-const { ICON, MOODS, SCENES, COMPASS, img, trayBtn, strDots, esc, fmtPrice, tactile, h, $, $$ } = N;
+  'use strict';
+  const CH = window.DPChat,
+    N = window.DPNativeChat;
+  if (!CH || !N) return;
+  const { ICON, MOODS, SCENES, COMPASS, img, trayBtn, strDots, esc, fmtPrice, tactile, h, $, $$ } =
+    N;
 
-const NATIVE_CHATS = [
-  { key: 'light', name: 'Світлий консультант', short: 'Консультант', idea: 'Білий чат, стримана шапка #49342A, картки товарів у стилі каталогу сайту.' },
-  { key: 'cream', name: 'Кремовий мінімал', short: 'Мінімал', idea: 'Легкий кремовий віджет, зелений акцент, компактні списки і чипси-підказки.' },
-  { key: 'picker', name: 'Інтерактивний підбирач', short: 'Підбирач', idea: 'Старт із сітки сценаріїв і мапи смаку в стилі фільтрів сайту, плавний перехід у діалог.' },
-];
+  const NATIVE_CHATS = [
+    {
+      key: 'light',
+      name: 'Світлий консультант',
+      short: 'Консультант',
+      idea: 'Білий чат, стримана шапка #49342A, картки товарів у стилі каталогу сайту.',
+    },
+    {
+      key: 'cream',
+      name: 'Кремовий мінімал',
+      short: 'Мінімал',
+      idea: 'Легкий кремовий віджет, зелений акцент, компактні списки і чипси-підказки.',
+    },
+    {
+      key: 'picker',
+      name: 'Інтерактивний підбирач',
+      short: 'Підбирач',
+      idea: 'Старт із сітки сценаріїв і мапи смаку в стилі фільтрів сайту, плавний перехід у діалог.',
+    },
+  ];
 
-const dayCard = (B, cls = '') => {
-  const tod = B.teaOfDay(), p = tod.p;
-  return `<article class="dp-chat-day ${cls}">
-    <button type="button" class="dp-chat-day-img" data-go="prod:${p.id}" data-label="Розкажіть про ${esc(p.short)}">${img(p)}</button>
+  const dayCard = (B, cls = '') => {
+    const tod = B.teaOfDay(),
+      p = tod.p;
+    const ask = `data-go="prod:${p.id}" data-label="Розкажіть про ${esc(p.short)}"`;
+    return `<article class="dp-chat-day ${cls}">
+    <button type="button" class="dp-chat-day-img" ${ask}>${img(p)}</button>
     <div class="dp-chat-day-b">
       <p class="dp-chat-k">Чай дня · ${esc(B.KIND_LABEL[p.kind])}</p>
       <b class="dp-chat-day-n">${esc(p.short)}</b>
       <span class="dp-chat-day-t">${esc(p.taste.join(', '))}</span>
-      <p class="dp-chat-day-f"><b>${fmtPrice(p.price)}</b><button type="button" class="dp-chat-btn" data-go="prod:${p.id}" data-label="Розкажіть про ${esc(p.short)}">Розповісти</button>${trayBtn(p, B)}</p>
+      <p class="dp-chat-day-f"
+        ><b>${fmtPrice(p.price)}</b
+        ><button type="button" class="dp-chat-btn" ${ask}>Розповісти</button
+        >${trayBtn(p, B)}</p>
     </div>
   </article>`;
-};
+  };
 
-/* ---------- 4. Світлий консультант ---------- */
-function mountLight(root, B) {
-  const start = `<section class="dp-chat-start">
-    <p class="dp-chat-hello"><b>${B.greeting()}!</b><span>Підберу чай під настрій, посуд і рецепт заварювання.</span></p>
-    <div class="dp-chat-moods">${MOODS.map((m) => `<button type="button" class="dp-chat-mood" data-go="${m.id}" data-label="${m.label}"><i>${m.icon}</i><b>${m.label}</b><small>${m.sub}</small></button>`).join('')}</div>
+  /* ---------- 4. Світлий консультант ---------- */
+  function mountLight(root, B) {
+    const moods = MOODS.map(
+      (m) => `<button type="button" class="dp-chat-mood" data-go="${m.id}" data-label="${m.label}"
+        ><i>${m.icon}</i><b>${m.label}</b><small>${m.sub}</small></button>`,
+    ).join('');
+    const faq = B.TIPS_MENU.slice(0, 4)
+      .map((t) => `<button type="button" data-go="${t.go}">${esc(t.l)}${ICON.right}</button>`)
+      .join('');
+    const start = `<section class="dp-chat-start">
+    <p class="dp-chat-hello"
+      ><b>${B.greeting()}!</b><span>Підберу чай під настрій, посуд і рецепт заварювання.</span></p>
+    <div class="dp-chat-moods">${moods}</div>
     ${dayCard(B)}
-    <div class="dp-chat-faq"><p class="dp-chat-k">Часті питання</p>${B.TIPS_MENU.slice(0, 4).map((t) => `<button type="button" data-go="${t.go}">${esc(t.l)}${ICON.right}</button>`).join('')}</div>
+    <div class="dp-chat-faq"><p class="dp-chat-k">Часті питання</p>${faq}</div>
   </section>`;
-  N.mount(root, B, { start, beforeAsk: () => $('.dp-chat-start', root).classList.add('is-used') });
-}
+    N.mount(root, B, {
+      start,
+      beforeAsk: () => $('.dp-chat-start', root).classList.add('is-used'),
+    });
+  }
 
-/* ---------- 5. Кремовий мінімал ---------- */
-function mountCream(root, B) {
-  const tod = B.teaOfDay().p;
-  const sugg = [{ l: 'Бадьорий ранок', go: 'energy:morning' }, { l: 'Спокійний вечір', go: 'calm' }, { l: 'Подарунок', go: 'gift' }, { l: 'Перша гайвань', go: 'ware:first' }, { l: 'Чому шен гірчить', go: 'kb:shen' }, { l: 'Доставка й оплата', go: 'kb:delivery' }];
-  const start = `<section class="dp-chat-start">
+  /* ---------- 5. Кремовий мінімал ---------- */
+  function mountCream(root, B) {
+    const tod = B.teaOfDay().p;
+    const sugg = [
+      { l: 'Бадьорий ранок', go: 'energy:morning' },
+      { l: 'Спокійний вечір', go: 'calm' },
+      { l: 'Подарунок', go: 'gift' },
+      { l: 'Перша гайвань', go: 'ware:first' },
+      { l: 'Чому шен гірчить', go: 'kb:shen' },
+      { l: 'Доставка й оплата', go: 'kb:delivery' },
+    ];
+    const chips = sugg
+      .map(
+        (s, i) => `<button type="button" class="dp-chat-chip" style="--i:${i}" data-go="${s.go}"
+          data-label="${esc(s.l)}">${esc(s.l)}</button>`,
+      )
+      .join('');
+    const taste = `${esc(B.KIND_LABEL[tod.kind])} · ${esc(tod.taste.slice(0, 2).join(', '))}`;
+    const start = `<section class="dp-chat-start">
     <p class="dp-chat-hello"><b>${B.greeting()}.</b><span>Що підказати сьогодні?</span></p>
-    <div class="dp-chat-suggest">${sugg.map((s, i) => `<button type="button" class="dp-chat-chip" style="--i:${i}" data-go="${s.go}" data-label="${esc(s.l)}">${esc(s.l)}</button>`).join('')}</div>
-    <div class="dp-chat-list"><p class="dp-chat-bundle-t">Чай дня</p><ul class="dp-chat-rows"><li>${img(tod)}<button type="button" class="dp-chat-row-n" data-go="prod:${tod.id}" data-label="Розкажіть про ${esc(tod.short)}">${esc(tod.short)}<small>${esc(B.KIND_LABEL[tod.kind])} · ${esc(tod.taste.slice(0, 2).join(', '))}</small></button><b>${fmtPrice(tod.price)}</b>${trayBtn(tod, B)}</li></ul></div>
+    <div class="dp-chat-suggest">${chips}</div>
+    <div class="dp-chat-list"
+      ><p class="dp-chat-bundle-t">Чай дня</p
+      ><ul class="dp-chat-rows"><li
+        >${img(tod)}<button type="button" class="dp-chat-row-n" data-go="prod:${tod.id}"
+          data-label="Розкажіть про ${esc(tod.short)}">${esc(tod.short)}<small>${taste}</small></button
+        ><b>${fmtPrice(tod.price)}</b>${trayBtn(tod, B)}</li></ul></div>
   </section>`;
-  N.mount(root, B, { start, status: 'онлайн', placeholder: 'Запитайте про чай чи посуд…', cardsAsRows: true });
-}
+    N.mount(root, B, {
+      start,
+      status: 'онлайн',
+      placeholder: 'Запитайте про чай чи посуд…',
+      cardsAsRows: true,
+    });
+  }
 
-/* ---------- 6. Інтерактивний підбирач ---------- */
-function mountPicker(root, B) {
-  const ids = Object.keys(COMPASS);
-  const tabs = [...SCENES.map((s) => s.t), 'Мапа смаку'];
-  const start = `<section class="dp-chat-pick">
-    <div class="dp-chat-pick-sum" hidden><span class="dp-chat-k">Ваш вибір</span><b data-pick-label></b><button type="button" class="dp-chat-btn" data-pick-again>Змінити</button></div>
+  /* ---------- 6. Інтерактивний підбирач ---------- */
+  function mountPicker(root, B) {
+    const ids = Object.keys(COMPASS);
+    const tabs = [...SCENES.map((s) => s.t), 'Мапа смаку'];
+    const tabBtns = tabs
+      .map(
+        (t, i) =>
+          `<button type="button" role="tab" data-ptab="${i}" aria-selected="${!i}">${t}</button>`,
+      )
+      .join('');
+    const filter = (x) =>
+      `<button type="button" class="dp-chat-filter" data-pick="${x.go}" data-label="${esc(x.l)}"
+        ><i aria-hidden="true">${ICON.check}</i>${esc(x.l)}</button>`;
+    const grids = SCENES.map(
+      (s, i) =>
+        `<div class="dp-chat-pick-grid${i ? '' : ' is-on'}" data-ppanel="${i}" role="group"
+          aria-label="${s.t}">${s.items.map(filter).join('')}</div>`,
+    ).join('');
+    const dots = ids
+      .map((id) => {
+        const [x, y] = COMPASS[id];
+        return `<i style="left:${(x + 1) * 50}%;top:${(y + 1) * 50}%"></i>`;
+      })
+      .join('');
+    const start = `<section class="dp-chat-pick">
+    <div class="dp-chat-pick-sum" hidden
+      ><span class="dp-chat-k">Ваш вибір</span><b data-pick-label></b
+      ><button type="button" class="dp-chat-btn" data-pick-again>Змінити</button></div>
     <div class="dp-chat-pick-fold"><div class="dp-chat-pick-in">
-      <p class="dp-chat-hello"><b>${B.greeting()}!</b><span>Оберіть, що для вас важливо, і я одразу покажу чаї з наявності.</span></p>
-      <div class="dp-chat-pick-tabs" role="tablist">${tabs.map((t, i) => `<button type="button" role="tab" data-ptab="${i}" aria-selected="${!i}">${t}</button>`).join('')}</div>
-      ${SCENES.map((s, i) => `<div class="dp-chat-pick-grid${i ? '' : ' is-on'}" data-ppanel="${i}" role="group" aria-label="${s.t}">${s.items.map((x) => `<button type="button" class="dp-chat-filter" data-pick="${x.go}" data-label="${esc(x.l)}"><i aria-hidden="true">${ICON.check}</i>${esc(x.l)}</button>`).join('')}</div>`).join('')}
+      <p class="dp-chat-hello"
+        ><b>${B.greeting()}!</b
+        ><span>Оберіть, що для вас важливо, і я одразу покажу чаї з наявності.</span></p>
+      <div class="dp-chat-pick-tabs" role="tablist">${tabBtns}</div>
+      ${grids}
       <div class="dp-chat-pick-grid dp-chat-map" data-ppanel="${SCENES.length}">
-        <div class="dp-chat-pad" role="slider" tabindex="0" aria-label="Мапа смаку: спокій чи бадьорість, легкий чи насичений" aria-valuetext="">
-          <span class="dp-chat-ax dp-chat-ax--l">Спокій</span><span class="dp-chat-ax dp-chat-ax--r">Бадьорість</span><span class="dp-chat-ax dp-chat-ax--t">Легкий</span><span class="dp-chat-ax dp-chat-ax--b">Насичений</span>
-          <div class="dp-chat-dots">${ids.map((id) => `<i style="left:${(COMPASS[id][0] + 1) * 50}%;top:${(COMPASS[id][1] + 1) * 50}%"></i>`).join('')}</div>
+        <div class="dp-chat-pad" role="slider" tabindex="0" aria-valuetext=""
+          aria-label="Мапа смаку: спокій чи бадьорість, легкий чи насичений">
+          <span class="dp-chat-ax dp-chat-ax--l">Спокій</span
+          ><span class="dp-chat-ax dp-chat-ax--r">Бадьорість</span
+          ><span class="dp-chat-ax dp-chat-ax--t">Легкий</span
+          ><span class="dp-chat-ax dp-chat-ax--b">Насичений</span>
+          <div class="dp-chat-dots">${dots}</div>
           <b class="dp-chat-puck"></b>
         </div>
         <div class="dp-chat-live" aria-live="polite"></div>
@@ -70,47 +155,126 @@ function mountPicker(root, B) {
       <p class="dp-chat-mut dp-chat-pick-or">або напишіть своє питання нижче</p>
     </div></div>
   </section>`;
-  const { chat } = N.mount(root, B, { start, status: 'підбір за 1 крок' });
-  const pick = $('.dp-chat-pick', root), sum = $('.dp-chat-pick-sum', root), sumL = $('[data-pick-label]', root);
-  const fold = (on) => { pick.classList.toggle('is-folded', on); sum.hidden = !on; };
-  root.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-ptab]');
-    if (t) { $$('[data-ptab]', root).forEach((x) => x.setAttribute('aria-selected', String(x === t))); $$('[data-ppanel]', root).forEach((p) => p.classList.toggle('is-on', p.dataset.ppanel === t.dataset.ptab)); tactile(t); return; }
-    const f = e.target.closest('[data-pick]');
-    if (f) {
-      $$('[data-pick]', root).forEach((x) => x.classList.toggle('is-on', x === f)); tactile(f);
-      sumL.textContent = f.dataset.label;
-      setTimeout(() => { fold(true); chat.ask({ go: f.dataset.pick }, f.dataset.label); }, N.RM ? 0 : 220);
-      return;
+    const { chat } = N.mount(root, B, { start, status: 'підбір за 1 крок' });
+    const pick = $('.dp-chat-pick', root),
+      sum = $('.dp-chat-pick-sum', root),
+      sumL = $('[data-pick-label]', root);
+    const fold = (on) => {
+      pick.classList.toggle('is-folded', on);
+      sum.hidden = !on;
+    };
+    root.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-ptab]');
+      if (t) {
+        $$('[data-ptab]', root).forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+        $$('[data-ppanel]', root).forEach((p) =>
+          p.classList.toggle('is-on', p.dataset.ppanel === t.dataset.ptab),
+        );
+        tactile(t);
+        return;
+      }
+      const f = e.target.closest('[data-pick]');
+      if (f) {
+        $$('[data-pick]', root).forEach((x) => x.classList.toggle('is-on', x === f));
+        tactile(f);
+        sumL.textContent = f.dataset.label;
+        setTimeout(
+          () => {
+            fold(true);
+            chat.ask({ go: f.dataset.pick }, f.dataset.label);
+          },
+          N.RM ? 0 : 220,
+        );
+        return;
+      }
+      if (e.target.closest('[data-pick-again]')) {
+        fold(false);
+        $('.dp-chat-log', root).scrollTo({ top: 0, behavior: N.RM ? 'auto' : 'smooth' });
+      }
+    });
+    /* мапа смаку: перетягування, клавіші, живий товар */
+    const pad = $('.dp-chat-pad', root),
+      puck = $('.dp-chat-puck', root),
+      live = $('.dp-chat-live', root);
+    let pos = [0, 0],
+      nearest = [],
+      raf = 0;
+    function setPos(x, y) {
+      pos = [Math.max(-1, Math.min(1, x)), Math.max(-1, Math.min(1, y))];
+      puck.style.left = (pos[0] + 1) * 50 + '%';
+      puck.style.top = (pos[1] + 1) * 50 + '%';
+      nearest = ids
+        .map((id) => [id, (COMPASS[id][0] - pos[0]) ** 2 + (COMPASS[id][1] - pos[1]) ** 2])
+        .sort((a, b) => a[1] - b[1])
+        .slice(0, 3)
+        .map((a) => a[0]);
+      $$('.dp-chat-dots i', pad).forEach((d, k) =>
+        d.classList.toggle('is-on', nearest.includes(ids[k])),
+      );
+      const p = B.byId(nearest[0]);
+      pad.setAttribute('aria-valuetext', p.short);
+      if (live.dataset.id === p.id) return;
+      live.dataset.id = p.id;
+      const taste = `${esc(B.KIND_LABEL[p.kind])}: ${esc(p.taste.join(', '))}`;
+      live.innerHTML = `<div class="dp-chat-live-card"
+          >${img(p)}<p><b>${esc(p.short)}</b><small>${taste}</small>${strDots(p.str || 0)}</p
+          ><em>${fmtPrice(p.price)}</em></div
+        ><button type="button" class="dp-chat-btn dp-chat-btn--main" data-near
+          >Показати три схожі</button>`;
     }
-    if (e.target.closest('[data-pick-again]')) { fold(false); $('.dp-chat-log', root).scrollTo({ top: 0, behavior: N.RM ? 'auto' : 'smooth' }); }
-  });
-  /* мапа смаку: перетягування, клавіші, живий товар */
-  const pad = $('.dp-chat-pad', root), puck = $('.dp-chat-puck', root), live = $('.dp-chat-live', root);
-  let pos = [0, 0], nearest = [], raf = 0;
-  function setPos(x, y) {
-    pos = [Math.max(-1, Math.min(1, x)), Math.max(-1, Math.min(1, y))];
-    puck.style.left = (pos[0] + 1) * 50 + '%'; puck.style.top = (pos[1] + 1) * 50 + '%';
-    nearest = ids.map((id) => [id, (COMPASS[id][0] - pos[0]) ** 2 + (COMPASS[id][1] - pos[1]) ** 2]).sort((a, b) => a[1] - b[1]).slice(0, 3).map((a) => a[0]);
-    $$('.dp-chat-dots i', pad).forEach((d, k) => d.classList.toggle('is-on', nearest.includes(ids[k])));
-    const p = B.byId(nearest[0]); pad.setAttribute('aria-valuetext', p.short);
-    if (live.dataset.id === p.id) return;
-    live.dataset.id = p.id;
-    live.innerHTML = `<div class="dp-chat-live-card">${img(p)}<p><b>${esc(p.short)}</b><small>${esc(B.KIND_LABEL[p.kind])}: ${esc(p.taste.join(', '))}</small>${strDots(p.str || 0)}</p><em>${fmtPrice(p.price)}</em></div><button type="button" class="dp-chat-btn dp-chat-btn--main" data-near>Показати три схожі</button>`;
+    const fromEvent = (e) => {
+      const r = pad.getBoundingClientRect();
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() =>
+        setPos(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1),
+      );
+    };
+    pad.addEventListener('pointerdown', (e) => {
+      pad.setPointerCapture(e.pointerId);
+      pad.classList.add('is-drag');
+      fromEvent(e);
+    });
+    pad.addEventListener('pointermove', (e) => {
+      if (pad.classList.contains('is-drag')) fromEvent(e);
+    });
+    ['pointerup', 'pointercancel'].forEach((ev) =>
+      pad.addEventListener(ev, () => pad.classList.remove('is-drag')),
+    );
+    pad.addEventListener('keydown', (e) => {
+      const k = {
+        ArrowLeft: [-0.1, 0],
+        ArrowRight: [0.1, 0],
+        ArrowUp: [0, -0.1],
+        ArrowDown: [0, 0.1],
+      }[e.key];
+      if (k) {
+        e.preventDefault();
+        setPos(pos[0] + k[0], pos[1] + k[1]);
+      }
+    });
+    live.addEventListener('click', (e) => {
+      if (e.target.closest('[data-near]')) {
+        sumL.textContent = 'Точка на мапі смаку';
+        fold(true);
+        chat.ask({ go: 'near:' + nearest.join(',') }, 'Покажіть чаї з цієї точки мапи');
+      }
+    });
+    const hr = new Date().getHours();
+    setPos(hr < 12 ? 0.5 : hr < 17 ? 0.2 : -0.5, hr < 12 ? 0.55 : hr < 17 ? -0.2 : -0.1);
   }
-  const fromEvent = (e) => { const r = pad.getBoundingClientRect(); cancelAnimationFrame(raf); raf = requestAnimationFrame(() => setPos(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1)); };
-  pad.addEventListener('pointerdown', (e) => { pad.setPointerCapture(e.pointerId); pad.classList.add('is-drag'); fromEvent(e); });
-  pad.addEventListener('pointermove', (e) => { if (pad.classList.contains('is-drag')) fromEvent(e); });
-  ['pointerup', 'pointercancel'].forEach((ev) => pad.addEventListener(ev, () => pad.classList.remove('is-drag')));
-  pad.addEventListener('keydown', (e) => { const k = { ArrowLeft: [-.1, 0], ArrowRight: [.1, 0], ArrowUp: [0, -.1], ArrowDown: [0, .1] }[e.key]; if (k) { e.preventDefault(); setPos(pos[0] + k[0], pos[1] + k[1]); } });
-  live.addEventListener('click', (e) => { if (e.target.closest('[data-near]')) { sumL.textContent = 'Точка на мапі смаку'; fold(true); chat.ask({ go: 'near:' + nearest.join(',') }, 'Покажіть чаї з цієї точки мапи'); } });
-  const hr = new Date().getHours(); setPos(hr < 12 ? .5 : hr < 17 ? .2 : -.5, hr < 12 ? .55 : hr < 17 ? -.2 : -.1);
-}
 
-const MOUNT = { light: mountLight, cream: mountCream, picker: mountPicker };
-NATIVE_CHATS.forEach((d) => CH.CONCEPTS.push({
-  name: d.name, short: d.short, idea: d.idea, native: true,
-  mount(root, B) { root.classList.add('dp-native', 'dp-chat', `dp-chat--${d.key}`); MOUNT[d.key](root, B); },
-}));
-CH.NATIVE_CHATS = NATIVE_CHATS;
+  const MOUNT = { light: mountLight, cream: mountCream, picker: mountPicker };
+  NATIVE_CHATS.forEach((d) =>
+    CH.CONCEPTS.push({
+      name: d.name,
+      short: d.short,
+      idea: d.idea,
+      native: true,
+      mount(root, B) {
+        root.classList.add('dp-native', 'dp-chat', `dp-chat--${d.key}`);
+        MOUNT[d.key](root, B);
+      },
+    }),
+  );
+  CH.NATIVE_CHATS = NATIVE_CHATS;
 })();

@@ -9,48 +9,72 @@
    а копіювати комерційний шрифт у публічний репозиторій демо ми не стали.
    Тому тут local(): якщо Gilroy встановлено в системі, він підхопиться; інакше тимчасовий fallback Manrope.
    У Nuxt цей блок @font-face не потрібен: сайт уже має свої @font-face для Gilroy. */
-@font-face { font-family: "Gilroy"; font-weight: 500; font-style: normal; font-display: swap; src: local("Gilroy-Medium"), local("Gilroy Medium"); }
-@font-face { font-family: "Gilroy"; font-weight: 600; font-style: normal; font-display: swap; src: local("Gilroy-Semibold"), local("Gilroy-SemiBold"), local("Gilroy SemiBold"); }
-@font-face { font-family: "Gilroy"; font-weight: 700; font-style: normal; font-display: swap; src: local("Gilroy-Bold"), local("Gilroy Bold"); }
-@font-face { font-family: "Gilroy"; font-weight: 800; font-style: normal; font-display: swap; src: local("Gilroy-Extrabold"), local("Gilroy-ExtraBold"), local("Gilroy ExtraBold"); }
+@font-face {
+  font-family: 'Gilroy';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: local('Gilroy-Medium'), local('Gilroy Medium');
+}
+@font-face {
+  font-family: 'Gilroy';
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: local('Gilroy-Semibold'), local('Gilroy-SemiBold'), local('Gilroy SemiBold');
+}
+@font-face {
+  font-family: 'Gilroy';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: local('Gilroy-Bold'), local('Gilroy Bold');
+}
+@font-face {
+  font-family: 'Gilroy';
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+  src: local('Gilroy-Extrabold'), local('Gilroy-ExtraBold'), local('Gilroy ExtraBold');
+}
 
 .dp-native {
   /* колір */
-  --dp-bg: #F2EAE4;          /* фон сторінки */
-  --dp-card: #FFFFFF;        /* основна картка */
-  --dp-card-2: #FAF6F2;      /* кремова картка, підкладки */
-  --dp-text: #2E2019;        /* основний текст */
-  --dp-text-2: #6F625A;      /* другорядний текст (з site.css) */
-  --dp-btn: #49342A;         /* кнопки, темний акцент */
-  --dp-btn-ink: #FFFFFF;     /* текст на кнопці */
-  --dp-warm: #7F5942;        /* теплий акцент */
-  --dp-green: #5C906C;       /* зелений акцент: наявність, «готово» */
-  --dp-line: #DDC9B8;        /* тонкі межі 1px */
-  --dp-line-soft: #EBDFD5;   /* межі всередині картки */
-  --dp-focus: #7F5942;
+  --dp-bg: #f2eae4; /* фон сторінки */
+  --dp-card: #ffffff; /* основна картка */
+  --dp-card-2: #faf6f2; /* кремова картка, підкладки */
+  --dp-text: #2e2019; /* основний текст */
+  --dp-text-2: #6f625a; /* другорядний текст (з site.css) */
+  --dp-btn: #49342a; /* кнопки, темний акцент */
+  --dp-btn-ink: #ffffff; /* текст на кнопці */
+  --dp-warm: #7f5942; /* теплий акцент */
+  --dp-green: #5c906c; /* зелений акцент: наявність, «готово» */
+  --dp-line: #ddc9b8; /* тонкі межі 1px */
+  --dp-line-soft: #ebdfd5; /* межі всередині картки */
+  --dp-focus: #7f5942;
 
   /* шрифт */
-  --dp-font: "Gilroy", "Manrope", system-ui, sans-serif;
-  --dp-calc-num: "Gilroy", "Manrope", system-ui, sans-serif; /* цифри завжди з tabular-nums */
-  --dp-w-text: 500;          /* як на сайті: Gilroy 400 там немає */
+  --dp-font: 'Gilroy', 'Manrope', system-ui, sans-serif;
+  --dp-calc-num: 'Gilroy', 'Manrope', system-ui, sans-serif; /* цифри завжди з tabular-nums */
+  --dp-w-text: 500; /* як на сайті: Gilroy 400 там немає */
   --dp-w-semi: 600;
   --dp-w-bold: 700;
   --dp-w-black: 800;
 
   /* світло: м’який денний розсіяний, без темних тіней */
-  --dp-shadow-1: 0 1px 2px rgba(46, 32, 25, .06);
-  --dp-shadow-2: 0 1px 2px rgba(46, 32, 25, .06), 0 8px 24px rgba(46, 32, 25, .06);
+  --dp-shadow-1: 0 1px 2px rgba(46, 32, 25, 0.06);
+  --dp-shadow-2: 0 1px 2px rgba(46, 32, 25, 0.06), 0 8px 24px rgba(46, 32, 25, 0.06);
   --dp-border: 1px solid var(--dp-line);
 
   /* форма */
-  --dp-r-s: 6px;             /* кнопки сайту ~5,7px */
+  --dp-r-s: 6px; /* кнопки сайту ~5,7px */
   --dp-r-m: 12px;
-  --dp-r-l: 17px;            /* .catalog-card сайту ~17px */
-  --dp-tap: 44px;            /* мінімальна зона дотику */
+  --dp-r-l: 17px; /* .catalog-card сайту ~17px */
+  --dp-tap: 44px; /* мінімальна зона дотику */
 
   /* рух */
-  --dp-ease: cubic-bezier(.2, .7, .3, 1);
-  --dp-ease-io: cubic-bezier(.45, 0, .25, 1);
+  --dp-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --dp-ease-io: cubic-bezier(0.45, 0, 0.25, 1);
   --dp-t-fast: 220ms;
   --dp-t: 280ms;
   --dp-t-slow: 350ms;
@@ -60,10 +84,24 @@
   color: var(--dp-text);
   -webkit-font-smoothing: antialiased;
 }
-.dp-native :is(button, input, select, textarea) { font-family: inherit; }
-.dp-native :is(time, .dp-calc-num) { font-family: var(--dp-calc-num); font-variant-numeric: tabular-nums; }
-.dp-native [hidden] { display: none !important; }
-.dp-native :focus-visible { outline: 2px solid var(--dp-focus); outline-offset: 2px; }
+.dp-native :is(button, input, select, textarea) {
+  font-family: inherit;
+}
+.dp-native :is(time, .dp-calc-num) {
+  font-family: var(--dp-calc-num);
+  font-variant-numeric: tabular-nums;
+}
+.dp-native [hidden] {
+  display: none !important;
+}
+.dp-native :focus-visible {
+  outline: 2px solid var(--dp-focus);
+  outline-offset: 2px;
+}
 @media (prefers-reduced-motion: reduce) {
-  .dp-native { --dp-t-fast: 1ms; --dp-t: 1ms; --dp-t-slow: 1ms; }
+  .dp-native {
+    --dp-t-fast: 1ms;
+    --dp-t: 1ms;
+    --dp-t-slow: 1ms;
+  }
 }
