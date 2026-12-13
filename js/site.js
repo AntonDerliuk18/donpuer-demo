@@ -12,10 +12,12 @@
     get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} },
   };
-  const idx = (v) => { const n = parseInt(v, 10); return n >= 1 && n <= 3 ? n - 1 : null; };
+  /* ?calc= і ?chat= приймають 1..N, де N = кількість концептів (класичні 1–3 + нативні 4–6) */
+  const idxOf = (max) => (v) => { const n = parseInt(v, 10); return n >= 1 && n <= max ? n - 1 : null; };
+  const idx = idxOf(CALC.length), idxChat = idxOf(CH.CONCEPTS.length);
   const qs = new URLSearchParams(location.search);
   let calcIdx = idx(qs.get('calc')) ?? idx(store.get('dp-calc-style')) ?? 0;
-  let chatIdx = idx(qs.get('chat')) ?? idx(store.get('dp-chat-style')) ?? 0;
+  let chatIdx = idxChat(qs.get('chat')) ?? idxChat(store.get('dp-chat-style')) ?? 0;
 
   /* один «мозок» сомельє на всі три стилі: піднос і контекст спільні */
   const B = CH.makeBrain();
@@ -24,14 +26,14 @@
   /* ================= Калькулятор ================= */
   document.body.insertAdjacentHTML('afterbegin', SVG_DEFS);
   const calcHost = $('.calc-host');
-  const calcs = [null, null, null];
+  const calcs = CALC.map(() => null);
   const shared = { tea: 'shu', vessel: 'g150', strength: 'classic' };
   let lastMethod = 'gongfu', lastVessel = 'g150';
 
   function mountCalc(i) {
     if (calcs[i]) return calcs[i];
     const sec = document.createElement('section');
-    sec.className = `cx c${i + 1}`;
+    sec.className = `cx c${i + 1}${CALC[i].native ? ' dp-native' : ''}`;
     sec.setAttribute('aria-label', `Калькулятор, стиль ${i + 1}: ${CALC[i].name}`);
     calcHost.appendChild(sec);
     const E = makeEngine();
@@ -141,7 +143,7 @@
 
   /* ================= AI Чайний Сомельє ================= */
   const stage = $('.stage'), chatHost = $('.host', stage);
-  const chats = [null, null, null];
+  const chats = CH.CONCEPTS.map(() => null);
   const mq = matchMedia('(max-width: 640px)');
   const activeChat = () => chats[chatIdx];
   function setView() { stage.dataset.view = mq.matches ? 'mob' : 'desk'; syncLock(); }
@@ -152,7 +154,7 @@
   function mountChat(i) {
     if (chats[i]) return chats[i];
     const sec = document.createElement('section');
-    sec.className = `sx s${i + 1}`;
+    sec.className = `sx s${i + 1}${CH.CONCEPTS[i].native ? ' dp-native' : ''}`;
     sec.setAttribute('aria-label', `AI Чайний Сомельє, стиль ${i + 1}: ${CH.CONCEPTS[i].name}`);
     chatHost.appendChild(sec);
     CH.CONCEPTS[i].mount(sec, B);

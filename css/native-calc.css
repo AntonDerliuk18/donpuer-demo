@@ -1,0 +1,26 @@
+/* ================= Калькулятор: нативні варіанти 4–6. Префікс dp-calc- =================
+   Крок 1: тимчасовий каркас. Тільки токени з native-tokens.css, без градієнтів і темних тіней. */
+.cx.dp-calc { background: var(--dp-bg); }
+.dp-calc-draft { max-width: 1120px; margin: 0 auto; padding: clamp(16px, 3cqi, 32px); background: var(--dp-card); border: var(--dp-border); border-radius: var(--dp-r-l); box-shadow: var(--dp-shadow-2); display: grid; gap: 14px; }
+.dp-calc--bar .dp-calc-draft { background: var(--dp-card-2); }
+.dp-calc-badge { justify-self: start; padding: 4px 10px; border-radius: 999px; border: var(--dp-border); color: var(--dp-warm); font: 600 12px/1.3 var(--dp-font); }
+.dp-calc-idea { color: var(--dp-text-2); font-size: 14px; line-height: 1.5; }
+.dp-calc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.dp-calc-k { width: 76px; color: var(--dp-text-2); font: 500 13px/1.2 var(--dp-font); }
+.dp-calc-chip { min-height: 36px; padding: 6px 12px; border-radius: var(--dp-r-s); border: var(--dp-border); background: var(--dp-card); color: var(--dp-text); font: 500 13px/1.2 var(--dp-font); transition: background var(--dp-t-fast) var(--dp-ease), color var(--dp-t-fast) var(--dp-ease), border-color var(--dp-t-fast) var(--dp-ease); }
+.dp-calc-chip[aria-pressed="true"] { background: var(--dp-btn); border-color: var(--dp-btn); color: var(--dp-btn-ink); }
+.dp-calc-title { font: 700 clamp(20px, 3cqi, 28px)/1.2 var(--dp-font); }
+.dp-calc-params { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.dp-calc-params div { padding: 10px 12px; border: var(--dp-border); border-radius: var(--dp-r-m); background: var(--dp-card-2); }
+.dp-calc-params dt { color: var(--dp-text-2); font-size: 12px; }
+.dp-calc-params dd { margin: 0; font: 700 18px/1.3 var(--dp-font); }
+.dp-calc-timer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.dp-calc-label { color: var(--dp-text-2); font-size: 14px; }
+.dp-calc-time { font: 700 40px/1 var(--dp-num); font-variant-numeric: tabular-nums; min-width: 4ch; }
+.dp-calc-go { min-height: var(--dp-tap); padding: 0 20px; border: 0; border-radius: var(--dp-r-m); background: var(--dp-btn); color: var(--dp-btn-ink); font: 600 15px/1 var(--dp-font); transition: transform var(--dp-t-fast) var(--dp-ease); }
+.dp-calc-go:active { transform: scale(.97); }
+.dp-calc-pours { display: flex; flex-wrap: wrap; gap: 6px; }
+.dp-calc-pour { min-height: 36px; padding: 6px 10px; border-radius: var(--dp-r-s); border: var(--dp-border); background: var(--dp-card); font: 500 13px/1.2 var(--dp-font); }
+.dp-calc-pour.is-cur { border-color: var(--dp-btn); }
+.dp-calc-pour.is-done { border-color: var(--dp-green); color: var(--dp-green); }
+@container lab (max-width: 520px) { .dp-calc-k { width: 100%; } .dp-calc-params { grid-template-columns: 1fr 1fr 1fr; } .dp-calc-time { font-size: 34px; } }

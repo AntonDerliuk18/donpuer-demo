@@ -45,23 +45,26 @@ svg { display: block; }
 .studio__reset:hover { background: rgba(226, 178, 112, .12); }
 .studio__test:active, .studio__reset:active { transform: scale(.96); }
 .studio__toggle { display: none; }
+.studio__row { display: flex; flex-wrap: wrap; gap: 3px; width: 100%; }
+.studio__row > small { width: 100%; padding: 4px 6px 2px; color: rgba(246, 234, 222, .42); font-size: 10.5px; font-weight: 600; letter-spacing: .04em; }
+.studio__row--native { margin-top: 4px; padding-top: 4px; border-top: 1px solid rgba(246, 234, 222, .1); }
+.studio__row--native > small { color: #9FC7A9; }
 @media (max-width: 1400px) { .studio__brand span, .studio__brand i { display: none; } }
-@media (max-width: 1300px) {
-  .studio__in { padding: 4px 12px; gap: 10px; }
-  .studio__brand { min-width: 0; overflow: hidden; }
-  .studio__brand b { overflow: hidden; text-overflow: ellipsis; }
-  .studio__toggle { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; flex: none; min-height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid rgba(226, 178, 112, .45); background: rgba(246, 234, 222, .06); color: #F4E9DD; font-weight: 600; }
-  .studio__toggle b { color: #E2B270; }
-  .studio__toggle svg { transition: transform .25s; }
-  .studio__toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
-  .studio__panel { position: absolute; left: 0; right: 0; top: 100%; display: none; flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; background: #241912; box-shadow: 0 18px 30px -16px rgba(0, 0, 0, .6); }
-  .studio.is-open .studio__panel { display: flex; }
-  .studio__grp { flex-wrap: wrap; }
-  .studio__grp > span { width: 100%; padding: 6px 6px 4px; }
-  .studio__grp button { flex: 1 1 0; min-height: 44px; padding: 8px 6px; }
-  .studio__sms button { flex: 1; min-height: 44px; }
-}
-@media (min-width: 641px) and (max-width: 1300px) { .studio__panel { left: auto; width: 420px; border-radius: 0 0 0 14px; } .studio__brand span, .studio__brand i { display: inline; } }
+/* з 6+6 варіантами панель стилів завжди випадна (раніше тільки до 1300px) */
+.studio__in { padding: 4px 12px; gap: 10px; }
+.studio__brand { min-width: 0; overflow: hidden; }
+.studio__brand b { overflow: hidden; text-overflow: ellipsis; }
+.studio__toggle { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; flex: none; min-height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid rgba(226, 178, 112, .45); background: rgba(246, 234, 222, .06); color: #F4E9DD; font-weight: 600; }
+.studio__toggle b { color: #E2B270; }
+.studio__toggle svg { transition: transform .25s; }
+.studio__toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.studio__panel { position: absolute; left: 0; right: 0; top: 100%; display: none; flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; background: #241912; box-shadow: 0 18px 30px -16px rgba(0, 0, 0, .6); }
+.studio.is-open .studio__panel { display: flex; }
+.studio__grp { flex-wrap: wrap; }
+.studio__grp > span { width: 100%; padding: 6px 6px 4px; }
+.studio__grp button { flex: 1 1 0; min-height: 44px; padding: 8px 6px; }
+.studio__sms button { flex: 1; min-height: 44px; }
+@media (min-width: 641px) { .studio__panel { left: auto; width: 480px; border-radius: 0 0 0 14px; } .studio__brand span, .studio__brand i { display: inline; } }
 
 /* ---------- шапка donpuer.com ---------- */
 .dp-header { position: sticky; top: 0; z-index: 70; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; padding: 11px 28px;

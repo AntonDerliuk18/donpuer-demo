@@ -14,6 +14,9 @@
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/calc.css">
 <link rel="stylesheet" href="css/chat.css">
+<link rel="stylesheet" href="css/native-tokens.css">
+<link rel="stylesheet" href="css/native-calc.css">
+<link rel="stylesheet" href="css/native-chat.css">
 </head>
 <body>
 
@@ -25,15 +28,29 @@
     <div class="studio__panel" id="studio-panel">
       <div class="studio__grp" role="group" aria-label="Стиль калькулятора">
         <span>Калькулятор</span>
-        <button type="button" data-calc-c="0">1. Чабань</button>
-        <button type="button" data-calc-c="1">2. Вечірня</button>
-        <button type="button" data-calc-c="2">3. Чайний сад</button>
+        <div class="studio__row" role="group" aria-label="Класичні"><small>Класичні</small>
+          <button type="button" data-calc-c="0">1. Чабань</button>
+          <button type="button" data-calc-c="1">2. Вечірня</button>
+          <button type="button" data-calc-c="2">3. Чайний сад</button>
+        </div>
+        <div class="studio__row studio__row--native" role="group" aria-label="Нативні donpuer.com"><small>Нативні</small>
+          <button type="button" data-calc-c="3" title="Магазинний стандарт">4. Магазин</button>
+          <button type="button" data-calc-c="4" title="Теплий чайний бар">5. Чайний бар</button>
+          <button type="button" data-calc-c="5" title="Фокус на заварюванні">6. Фокус</button>
+        </div>
       </div>
       <div class="studio__grp" role="group" aria-label="Стиль AI-Сомельє">
         <span>AI-Сомельє</span>
-        <button type="button" data-chat-c="0">1. Скринька</button>
-        <button type="button" data-chat-c="1">2. Вечірня</button>
-        <button type="button" data-chat-c="2">3. Записник</button>
+        <div class="studio__row" role="group" aria-label="Класичні"><small>Класичні</small>
+          <button type="button" data-chat-c="0">1. Скринька</button>
+          <button type="button" data-chat-c="1">2. Вечірня</button>
+          <button type="button" data-chat-c="2">3. Записник</button>
+        </div>
+        <div class="studio__row studio__row--native" role="group" aria-label="Нативні donpuer.com"><small>Нативні</small>
+          <button type="button" data-chat-c="3" title="Світлий консультант">4. Консультант</button>
+          <button type="button" data-chat-c="4" title="Кремовий мінімал">5. Мінімал</button>
+          <button type="button" data-chat-c="5" title="Інтерактивний підбирач">6. Підбирач</button>
+        </div>
       </div>
       <div class="studio__sms">
         <button type="button" class="studio__test" data-sms-test>Тест СМС</button>
@@ -159,6 +176,8 @@
 
 <script src="js/calc.js"></script>
 <script src="js/chat.js"></script>
+<script src="js/native-calc.js"></script>
+<script src="js/native-chat.js"></script>
 <script src="js/site.js"></script>
 </body>
 </html>

@@ -1,0 +1,18 @@
+/* ================= AI-Сомельє: нативні варіанти 4–6. Префікс dp-chat- =================
+   Крок 1: тимчасовий каркас вікна. */
+.dp-chat { --nd-fab: var(--dp-btn); --nd-logo: #FFFFFF; --nd-dot: var(--dp-green); }
+.dp-chat-win { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--dp-card); border: var(--dp-border); border-radius: var(--dp-r-l); box-shadow: var(--dp-shadow-2); transition: transform var(--dp-t-slow) var(--dp-ease), opacity var(--dp-t) var(--dp-ease); transform-origin: 100% 100%; }
+.dp-chat--cream .dp-chat-win, .dp-chat--picker .dp-chat-win { background: var(--dp-card-2); }
+.sx.dp-chat.is-closed .dp-chat-win { transform: scale(.94) translateY(16px); opacity: 0; pointer-events: none; }
+.dp-chat-head { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 16px; background: var(--dp-btn); color: #FFFFFF; }
+.dp-chat--cream .dp-chat-head { background: var(--dp-card-2); color: var(--dp-text); border-bottom: var(--dp-border); }
+.dp-chat-logo { width: 52px; flex: none; }
+.dp-chat-logo svg { width: 100%; height: auto; }
+.dp-chat-head p { flex: 1; min-width: 0; display: grid; }
+.dp-chat-head b { font: 600 15px/1.2 var(--dp-font); }
+.dp-chat-head small { font-size: 12px; opacity: .75; }
+.dp-chat-x { width: var(--dp-tap); height: var(--dp-tap); display: grid; place-items: center; border-radius: var(--dp-r-s); color: inherit; }
+.dp-chat-body { flex: 1; overflow: auto; padding: 16px; display: grid; align-content: start; gap: 10px; font-size: 15px; line-height: 1.5; }
+.dp-chat-badge { justify-self: start; padding: 4px 10px; border-radius: 999px; border: var(--dp-border); color: var(--dp-warm); font: 600 12px/1.3 var(--dp-font); }
+.dp-chat-mut { color: var(--dp-text-2); font-size: 14px; }
+.stage[data-view="mob"] .dp-chat-win { border-radius: 0; border: 0; }
