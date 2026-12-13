@@ -89,23 +89,38 @@ function rollTime(el, s) {
     el.innerHTML = [...s].map((ch) => /\d/.test(ch)
       ? `<span class="dp-calc-rd" aria-hidden="true"><span class="dp-calc-rd-z">0</span><span class="dp-calc-rd-s">${'0123456789'.repeat(3).split('').map((d) => `<i>${d}</i>`).join('')}</span></span>`
       : `<span class="dp-calc-rc" aria-hidden="true">${ch}</span>`).join('');
-    el._cols = $$('.dp-calc-rd-s', el).map((st) => ({ st, pos: -1 }));
+    el._cols = $$('.dp-calc-rd', el).map((col) => ({
+      col,
+      st: col.querySelector('.dp-calc-rd-s'),
+      z: col.querySelector('.dp-calc-rd-z'),
+      pos: -1,
+    }));
   }
   let k = 0;
   [...s].forEach((ch) => {
     if (!/\d/.test(ch)) return;
-    const c = el._cols[k++], d = Number(ch);
-    if (c.pos < 0) { c.pos = 10 + d; c.st.style.transition = 'none'; c.st.style.transform = `translateY(${-c.pos * 1.1}em)`; return; }
+    const c = el._cols[k++];
+    const d = Number(ch);
+    // At rest the column shows a plain digit (.dp-calc-rd-z), so every digit
+    // sits on one baseline. The strip is only visible while it rolls.
+    const settle = () => {
+      c.pos = 10 + d;
+      c.st.style.transition = 'none';
+      c.st.style.transform = `translateY(${-c.pos * 1.1}em)`;
+      c.z.textContent = String(d);
+      c.col.classList.remove('is-rolling');
+    };
+    if (c.pos < 0) { settle(); return; }
     const cur = ((c.pos % 10) + 10) % 10;
     if (cur === d) return;
-    let delta = ((d - cur) % 10 + 10) % 10; if (delta > 5) delta -= 10;
+    let delta = ((d - cur) % 10 + 10) % 10;
+    if (delta > 5) delta -= 10;
     c.pos += delta;
+    c.col.classList.add('is-rolling');
     c.st.style.transition = '';
     c.st.style.transform = `translateY(${-c.pos * 1.1}em)`;
     clearTimeout(c.tm);
-    c.tm = setTimeout(() => {
-      if (c.pos < 10 || c.pos > 19) { c.pos = 10 + (((c.pos % 10) + 10) % 10); c.st.style.transition = 'none'; c.st.style.transform = `translateY(${-c.pos * 1.1}em)`; }
-    }, 360);
+    c.tm = setTimeout(settle, 380);
   });
 }
 const numSt = new WeakMap();

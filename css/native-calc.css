@@ -55,7 +55,9 @@
 .dp-calc-time { display: block; font: var(--dp-w-bold) 56px/1.1 var(--dp-calc-num); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .dp-calc-rt { white-space: nowrap; display: inline-block; }
 .dp-calc-rd { position: relative; display: inline-block; height: 1.1em; line-height: 1.1em; overflow: hidden; vertical-align: top; }
-.dp-calc-rd-z { display: block; visibility: hidden; }
+.dp-calc-rd-z { display: block; }
+.dp-calc-rd.is-rolling .dp-calc-rd-z { visibility: hidden; }
+.dp-calc-rd:not(.is-rolling) .dp-calc-rd-s { visibility: hidden; }
 .dp-calc-rd-s { position: absolute; left: 0; right: 0; top: 0; text-align: center; transition: transform var(--dp-t-slow) var(--dp-ease); will-change: transform; }
 .dp-calc-rd-s i { display: block; height: 1.1em; font-style: normal; }
 .dp-calc-rc { display: inline-block; line-height: 1.1em; vertical-align: top; }
